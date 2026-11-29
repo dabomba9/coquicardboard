@@ -114,7 +114,7 @@ export function ChecklistPhotos({
             src={p.url}
             alt={p.caption ?? `${label} photo`}
             loading="lazy"
-            className="h-14 w-14 rounded-lg border border-border/60 object-cover"
+            className="h-16 w-12 rounded-md border border-border/50 object-cover"
           />
           <button
             type="button"
@@ -137,14 +137,14 @@ export function ChecklistPhotos({
         onClick={() => inputRef.current?.click()}
         disabled={busy}
         className={cn(
-          "flex h-14 items-center gap-1.5 rounded-lg border border-dashed border-border/60 px-3",
-          "text-[11px] text-muted transition-colors hover:border-border hover:text-foreground",
+          "flex h-16 w-12 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border/60",
+          "text-[9px] uppercase tracking-wide text-muted transition-colors hover:border-accent hover:text-accent",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         )}
         aria-label={`Add a photo of ${label}`}
       >
-        {busy ? <Loader2 size={13} className="animate-spin" /> : <ImagePlus size={13} />}
-        {photos.length === 0 ? "Add photo" : "Add"}
+        {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+        Photo
       </button>
 
       <input

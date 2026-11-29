@@ -60,6 +60,8 @@ export type ChecklistItem = {
   /** Short display label: "#G1", "#14", or the full name for extras/own rows. */
   label: string;
   name: string;
+  /** Short set name for the thumb tile — the full `name` is far too long there. */
+  shortName: string;
   cardNumber: string | null;
   year: number | null;
   printRun: number | null;
@@ -124,6 +126,13 @@ export const NUMBERED_SECTIONS: {
     total: null,
   },
 ];
+
+/** Short set name per section, for the thumb tile. */
+export const SECTION_SHORT_NAME: Record<NumberedSection, string> = {
+  silver: "Game Action Silver",
+  timepieces: "Timepieces Bronze",
+  wizards: "Ultimate Collection",
+};
 
 /**
  * eBay search URLs for a card — always built fresh, never from the snapshot.

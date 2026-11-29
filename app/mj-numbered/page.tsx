@@ -5,7 +5,8 @@ import { getNumberedCatalog, getMyUserCards, getMyPhotos, type PhotoRow } from "
 import { ChecklistExplorer } from "@/components/checklist-explorer";
 import { JsonLd } from "@/components/json-ld";
 import { collectionJsonLd } from "@/lib/structured-data";
-import type { ChecklistItem, NumberedSection } from "@/lib/checklist-types";
+import { SECTION_SHORT_NAME, type ChecklistItem, type NumberedSection } from "@/lib/checklist-types";
+import { legendArtForCatalog } from "@/lib/legends";
 import { formatUsd } from "@/lib/utils";
 
 const DESCRIPTION =
@@ -64,6 +65,7 @@ export default async function NumberedPage() {
       section,
       label,
       name: c.name ?? "Card",
+      shortName: SECTION_SHORT_NAME[section],
       cardNumber: c.card_number,
       year: c.year,
       printRun: c.print_run,
@@ -95,6 +97,7 @@ export default async function NumberedPage() {
     section: "mine",
     label: u.card_number ? `#${u.card_number}` : u.name,
     name: u.name,
+    shortName: u.name,
     cardNumber: u.card_number,
     year: u.year,
     printRun: u.print_run,
@@ -121,7 +124,7 @@ export default async function NumberedPage() {
   const items = [...catalogItems, ...myItems];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-10">
       <JsonLd
         data={collectionJsonLd({
           name: "MJ Numbered checklist",
@@ -137,18 +140,21 @@ export default async function NumberedPage() {
         cards across three sets. Raw copies.
       </p>
 
-      <div className="mt-5 space-y-3 rounded-2xl border border-border/50 bg-card p-4 text-[11px] leading-relaxed text-muted">
+      <div className="mt-5 grid gap-3 rounded-2xl border border-border/50 bg-card p-4 text-[11px] leading-relaxed text-muted sm:grid-cols-3">
         <p>
-          <span className="text-foreground">Silver /230 raw:</span> $124 to $215 at auction, $150 to
+          <span className="font-sans text-[9px] uppercase tracking-wide text-muted">Silver /230 raw</span>
+          <br /> $124 to $215 at auction, $150 to
           $300 at fixed price (Aug–Nov 2026). Graded PSA 9 copies sold for $300 to $500. The full
           Silver set runs roughly $4,500 to $5,500 raw.
         </p>
         <p>
-          <span className="text-foreground">Timepieces Bronze /230 raw:</span> $51 to $109 at
+          <span className="font-sans text-[9px] uppercase tracking-wide text-muted">Timepieces Bronze /230 raw</span>
+          <br /> $51 to $109 at
           auction, $100 to $200 at fixed price (Nov 2026).
         </p>
         <p>
-          <span className="text-foreground">Before you pay:</span> check the serial stamp (/230, not
+          <span className="font-sans text-[9px] uppercase tracking-wide text-muted">Before you pay</span>
+          <br /> check the serial stamp (/230, not
           /2300), zoom in on the foil edges, and make offers on anything marked &ldquo;or
           offer&rdquo;. eBay is the only place with raw copies confirmed for sale — Fanatics
           Collect, Goldin, Heritage and Alt carry graded copies only.
@@ -160,6 +166,7 @@ export default async function NumberedPage() {
         signedIn={!!user}
         userId={user?.id ?? null}
         snapshot={snapshot}
+        placeholderArt={legendArtForCatalog("mj-numbered")}
       />
     </div>
   );
