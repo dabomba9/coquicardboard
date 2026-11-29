@@ -37,6 +37,16 @@ export function ebaySoldUrl(query: string, customId?: string): string {
   return ebayUrl(query, customId, { LH_Sold: "1", LH_Complete: "1" });
 }
 
+/** eBay AUCTION-only listings — what's actually bidding right now. */
+export function ebayAuctionUrl(query: string, customId?: string): string {
+  return ebayUrl(query, customId, { LH_Auction: "1" });
+}
+
+/** eBay BUY-IT-NOW listings — fixed-price copies you can take today. */
+export function ebayBinUrl(query: string, customId?: string): string {
+  return ebayUrl(query, customId, { LH_BIN: "1" });
+}
+
 /**
  * SportsCardsPro price-guide search for a card. A plain reference link (no
  * affiliate program, no tracking): their ToS lets us cite/link their prices

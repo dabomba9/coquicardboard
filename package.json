@@ -14,6 +14,8 @@
     "seed:vault:kobe": "tsx admin/seed-vault.ts kobe-vault data/kobe-vault.json kv",
     "seed:vault:clemente": "tsx admin/seed-vault.ts clemente-vault data/clemente-vault.json rc",
     "seed:vault:killebrew": "tsx admin/seed-vault.ts killebrew-vault data/killebrew-vault.json hk",
+    "seed:numbered": "tsx admin/seed-numbered.ts",
+    "build:numbered": "tsx admin/build-numbered-dataset.ts",
     "images:kobe-vault": "tsx kobe-vault/fetch-images.ts",
     "reconcile:vault:kobe": "tsx admin/reconcile-vault-images.ts kobe-vault tcdb",
     "reconcile:vault:clemente": "tsx admin/reconcile-vault-images.ts clemente-vault tcdb",

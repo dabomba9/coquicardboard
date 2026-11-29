@@ -70,6 +70,33 @@ uploads automatically against whatever `.env.local` points at.)
 Then publish to cloud with the `migrate-images-to-cloud.ts` step above — optionally scoped, e.g.
 `MIGRATE_CATALOGS=mj-vault`.
 
+### MJ Numbered (the 122-card `/mj-numbered` checklist)
+
+Three serial-numbered Jordan sets — Game Action Silver /230 (#G1–G30), MJx Timepieces Bronze /230
+(#1–45, #66–110) and two Wizards Ultimate Collection /750 extras — seeded into the shared `cards`
+table as `catalog='mj-numbered'`, so they reuse holdings / want list / prices / card pages.
+
+Needs migration `0009` (owner-only `user_cards` + `user_card_photos`, and the `user-images` bucket
+the owner uploads photos into straight from the browser).
+
+```bash
+npx supabase migration up            # applies 0009 without wiping local data (db reset DOES wipe it)
+npm run build:numbered               # rebuilds data/mj-numbered.json from the source checklist
+npm run seed:numbered                # data/mj-numbered.json → cards (catalog='mj-numbered')
+npm run prices:ebay -- --catalog mj-numbered   # real eBay prices; supersedes the seeded fallback values
+```
+
+The seeded `catalog_value_cents` is the **low end** of the imported checklist's own range, so it
+never overstates a portfolio. Any `card_prices` row from the eBay pipeline takes priority over it
+everywhere in the app.
+
+Unlike the other catalogs, `/mj-numbered` lets a signed-in owner add their own rows and upload
+photos. Those live in `user_cards` / `user_card_photos` under RLS and are visible only to them — the
+shared catalog stays service-role write, so a collector extending their checklist can never mutate
+what everyone else reads. The `user-images` bucket is public-read (like `card-images` and
+`vault-images`) with writes pinned to `{user_id}/…`, so a photo URL, once shared, is viewable by
+anyone holding it.
+
 ## 3. Auth (Supabase → Authentication)
 - **URL Configuration:** Site URL `https://coquicardboard.com`; add redirect `https://coquicardboard.com/callback` (and your Vercel preview URL if used).
 - **Email (magic link):** works out of the box on cloud (real emails).

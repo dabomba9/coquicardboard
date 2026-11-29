@@ -20,6 +20,7 @@ const GROUPS: Group[] = [
   { label: "Jordan", items: [
     { href: "/mj-hierarchy", label: "MJ Hierarchy" },
     { href: "/vault", label: "Jordan Vault" },
+    { href: "/mj-numbered", label: "MJ Numbered" },
   ] },
   { label: "Kobe", items: [
     { href: "/mamba-hierarchy", label: "Mamba Hierarchy" },
