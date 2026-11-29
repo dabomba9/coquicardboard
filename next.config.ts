@@ -8,8 +8,14 @@ const nextConfig: NextConfig = {
     // external URLs). CardThumb renders with `unoptimized`, but allow both hosts.
     remotePatterns: [
       { protocol: "https", hostname: "**" },
-      { protocol: "http", hostname: "127.0.0.1" }, // local Supabase Storage
+      { protocol: "http", hostname: "127.0.0.1", port: "54321" }, // local Supabase Storage
     ],
+    // Next 16 refuses to optimize images served from a local IP — an SSRF guard
+    // that returns 400 no matter how remotePatterns is written, which is why
+    // every local Supabase Storage thumb failed in dev. Enabled for dev only:
+    // in production these come from hosted Supabase over https, so turning it on
+    // there would widen SSRF reach for nothing.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
   },
   async redirects() {
     const redirects: Redirects = [
