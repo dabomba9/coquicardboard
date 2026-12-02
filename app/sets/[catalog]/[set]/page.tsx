@@ -20,7 +20,7 @@ type Params = Promise<{ catalog: string; set: string }>;
 async function load(params: Params) {
   const { catalog, set } = await params;
   const meta = catalogMeta(catalog);
-  if (!meta || meta.kind !== "vault") return null;
+  if (!meta || meta.kind !== "vault" || meta.unlisted) return null;
   const found = (await getVaultSets(catalog)).find((s) => s.slug === set);
   if (!found) return null;
   const prices = await getRawPrices(found.cards.map((c) => c.id));

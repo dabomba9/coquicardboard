@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // with prices but no images still renders, it just isn't advertised.
   let setPages: MetadataRoute.Sitemap = [];
   try {
-    for (const c of CATALOGS.filter((x) => x.kind === "vault")) {
+    for (const c of CATALOGS.filter((x) => x.kind === "vault" && !x.unlisted)) {
       for (const s of await getVaultSets(c.slug)) {
         if (isSetPageWorthy(s)) setPages.push({ url: `${base}/sets/${c.slug}/${s.slug}`, lastModified: CARD_PAGE_REVISED, changeFrequency: "weekly", priority: 0.55 });
       }

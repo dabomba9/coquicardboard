@@ -8,13 +8,19 @@ export type CatalogMeta = {
   label: string;
   kind: "hierarchy" | "vault";
   href: string;
+  /**
+   * Keep this catalog off public surfaces (sitemap, /sets, set pages) while
+   * still naming it on the signed-in ones (/collection, want list). For a
+   * private checklist that lives behind the auth gate.
+   */
+  unlisted?: boolean;
 };
 
 export const CATALOGS: CatalogMeta[] = [
   { slug: "mj-hierarchy", label: "MJ Hierarchy", kind: "hierarchy", href: "/mj-hierarchy" },
   { slug: "mamba-hierarchy", label: "Mamba Hierarchy", kind: "hierarchy", href: "/mamba-hierarchy" },
   { slug: "kobe-hierarchy", label: "Mamba Origins", kind: "hierarchy", href: "/mamba-origins" },
-  { slug: "mj-numbered", label: "MJ Numbered", kind: "vault", href: "/mj-numbered" },
+  { slug: "mj-numbered", label: "MJ Numbered", kind: "vault", href: "/mj-numbered", unlisted: true },
   { slug: "mj-vault", label: "Jordan Vault", kind: "vault", href: "/vault" },
   { slug: "kobe-vault", label: "Kobe Vault", kind: "vault", href: "/kobe-vault" },
   { slug: "clemente-vault", label: "Clemente Vault", kind: "vault", href: "/clemente-vault" },

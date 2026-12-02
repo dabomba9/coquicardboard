@@ -3,8 +3,11 @@
  *
  *   npx tsx admin/build-numbered-dataset.ts
  *
- * Source of truth is the "MJ Game Action Silver /230 raw checklist" artifact,
- * read on 29 Nov 2026. Three sections, 122 cards:
+ * Card NAMES follow TCDB, taken from the Jordan Vault (catalog='mj-vault'),
+ * which already carries all 122 of these cards. Verified uniform across every
+ * one of them, so they're written here as patterns rather than a lookup table.
+ * Everything else (values, notes, listings) comes from the "MJ Game Action
+ * Silver /230 raw checklist" artifact, read on 29 Nov 2026. Three sections, 122 cards:
  *   - Game Action Silver /230      30 cards (#G1..#G30)
  *   - MJx Timepieces Bronze /230   90 cards (#1..#45, #66..#110)
  *   - Wizards extras /750           2 cards (Ultimate Collection #67, #60)
@@ -126,7 +129,8 @@ const SILVER: SilverSeed[] = [
 const silverCards: NumberedCard[] = SILVER.map((c) => ({
   key: `G${c.n}`,
   section: "silver",
-  name: `1998-99 Upper Deck MJ Living Legend Game Action Silver #G${c.n} Michael Jordan /230`,
+  // TCDB: "1998 Upper Deck Michael Jordan Living Legend - Game Action Silver #G1 Michael Jordan"
+  name: `1998 Upper Deck Michael Jordan Living Legend - Game Action Silver #G${c.n} Michael Jordan`,
   cardNumber: `G${c.n}`,
   year: 1998,
   manufacturer: "Upper Deck",
@@ -204,7 +208,8 @@ for (let i = 1; i <= 110; i++) {
   timepiecesCards.push({
     key: `T${i}`,
     section: "timepieces",
-    name: `1998 Upper Deck MJx Timepieces Bronze #${i} Michael Jordan /230`,
+    // TCDB: "1998 Upper Deck MJx - Timepieces Bronze #1 Michael Jordan"
+    name: `1998 Upper Deck MJx - Timepieces Bronze #${i} Michael Jordan`,
     cardNumber: String(i),
     year: 1998,
     manufacturer: "Upper Deck",
@@ -230,7 +235,7 @@ const wizardsCards: NumberedCard[] = [
   {
     key: "U67",
     section: "wizards",
-    name: "2002-03 Upper Deck Ultimate Collection #67 Michael Jordan /750",
+    name: "2002-03 Upper Deck Ultimate Collection #67 Michael Jordan",
     cardNumber: "67",
     year: 2002,
     manufacturer: "Upper Deck",
@@ -252,7 +257,7 @@ const wizardsCards: NumberedCard[] = [
   {
     key: "U60",
     section: "wizards",
-    name: "2001-02 Upper Deck Ultimate Collection #60 Michael Jordan /750",
+    name: "2001-02 Upper Deck Ultimate Collection #60 Michael Jordan",
     cardNumber: "60",
     year: 2001,
     manufacturer: "Upper Deck",

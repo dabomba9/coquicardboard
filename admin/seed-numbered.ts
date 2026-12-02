@@ -51,12 +51,16 @@ type NumberedCard = {
 };
 type Dataset = { snapshot: string; count: number; cards: NumberedCard[] };
 
-function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[''']/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+/**
+ * Stable slug: section + card number, never the name.
+ *
+ * It used to be slugify(name), which meant correcting a name changed the slug,
+ * and an upsert onConflict:slug then INSERTED 122 new rows and orphaned the old
+ * ones. Section and number are the card's identity and don't move, so names can
+ * be fixed freely from here on.
+ */
+function cardSlug(section: string, cardNumber: string): string {
+  return `${SLUG_PREFIX}-${section}-${cardNumber}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
 }
 
 async function main() {
@@ -74,8 +78,8 @@ async function main() {
 
   const seen = new Set<string>();
   const rows = cards.map((c, i) => {
-    const slug = `${SLUG_PREFIX}-${slugify(c.name)}`;
-    if (seen.has(slug)) throw new Error(`Duplicate slug ${slug} (card ${c.key}) — names must be unique`);
+    const slug = cardSlug(c.section, c.cardNumber);
+    if (seen.has(slug)) throw new Error(`Duplicate slug ${slug} (card ${c.key}) — section+number must be unique`);
     seen.add(slug);
 
     const prev = prevBySlug.get(slug);

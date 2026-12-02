@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function SetsIndexPage() {
   const vaults = await Promise.all(
-    CATALOGS.filter((c) => c.kind === "vault").map(async (c) => {
+    CATALOGS.filter((c) => c.kind === "vault" && !c.unlisted).map(async (c) => {
       const sets = (await getVaultSets(c.slug)).filter((s) => isSetPageWorthy(s));
       return { catalog: c, player: playerForCatalog(c.slug), sets, decades: setsByDecade(sets) };
     })

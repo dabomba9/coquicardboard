@@ -20,7 +20,6 @@ const GROUPS: Group[] = [
   { label: "Jordan", items: [
     { href: "/mj-hierarchy", label: "MJ Hierarchy" },
     { href: "/vault", label: "Jordan Vault" },
-    { href: "/mj-numbered", label: "MJ Numbered" },
   ] },
   { label: "Kobe", items: [
     { href: "/mamba-hierarchy", label: "Mamba Hierarchy" },
@@ -114,6 +113,7 @@ export function NavBar({ authed, admin }: { authed: boolean; admin: boolean }) {
   const authedLinks: Item[] = authed
     ? [
         { href: "/collection", label: "My Collection" },
+        { href: "/mj-numbered", label: "MJ Numbered" },
         { href: "/analytics", label: "Insights" },
         { href: "/want-list", label: "Want List" },
       ]

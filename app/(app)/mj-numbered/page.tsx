@@ -3,8 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyHoldings, getMyWantCardIds, getRawPrices } from "@/lib/queries";
 import { getNumberedCatalog, getMyUserCards, getMyPhotos, type PhotoRow } from "@/lib/numbered";
 import { ChecklistExplorer } from "@/components/checklist-explorer";
-import { JsonLd } from "@/components/json-ld";
-import { collectionJsonLd } from "@/lib/structured-data";
 import { SECTION_SHORT_NAME, type ChecklistItem, type NumberedSection } from "@/lib/checklist-types";
 import { legendArtForCatalog } from "@/lib/legends";
 import { formatUsd } from "@/lib/utils";
@@ -12,16 +10,12 @@ import { formatUsd } from "@/lib/utils";
 const DESCRIPTION =
   "The serial-numbered Michael Jordan checklist: Game Action Silver /230, MJx Timepieces Bronze /230 and the Wizards Ultimate Collection /750 extras. Tick off what you own, add your own cards and photos.";
 
+// Private: this is the owner's checklist, reached through the (app) auth gate,
+// so it carries no canonical/OG and asks crawlers not to index it.
 export const metadata: Metadata = {
   title: "MJ Numbered — Game Action Silver /230 checklist",
   description: DESCRIPTION,
-  alternates: { canonical: "/mj-numbered" },
-  openGraph: {
-    title: "MJ Numbered — Game Action Silver /230 checklist · Coqui Cardboard",
-    description: DESCRIPTION,
-    url: "/mj-numbered",
-    type: "website",
-  },
+  robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
@@ -125,14 +119,7 @@ export default async function NumberedPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <JsonLd
-        data={collectionJsonLd({
-          name: "MJ Numbered checklist",
-          description: DESCRIPTION,
-          path: "/mj-numbered",
-          items: catalogItems.map((i) => ({ name: i.name, slug: i.slug ?? "" })),
-        })}
-      />
+
 
       <h1 className="font-display text-lg uppercase tracking-tight">Michael Jordan numbered cards</h1>
       <p className="mt-1 text-sm text-muted">
