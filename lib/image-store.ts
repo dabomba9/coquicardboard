@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { r2Configured, uploadToR2 } from "./r2-store";
 
 export const BUCKET = "card-images";
 
@@ -30,6 +31,13 @@ export async function downloadAndStore(
     if (buf.byteLength === 0) return null;
 
     const path = `cards/${cardId}.${ext}`;
+
+    // Prefer R2 when configured — zero egress fees vs Supabase Storage's quota.
+    if (r2Configured()) {
+      return uploadToR2(path, buf, contentType);
+    }
+
+    // Fall back to Supabase Storage (local dev without R2 creds).
     const { error } = await db.storage.from(BUCKET).upload(path, buf, {
       contentType,
       upsert: true,

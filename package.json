@@ -26,6 +26,7 @@
     "prices:ebay:kobe": "tsx admin/fetch-ebay-prices.ts --catalog kobe-hierarchy",
     "prices:sold": "tsx admin/fetch-ebay-sold.ts",
     "prices:sold:kobe": "tsx admin/fetch-ebay-sold.ts --catalog kobe-hierarchy",
+    "migrate:r2": "tsx admin/migrate-to-r2.ts",
     "prices:purge-fake": "tsx admin/purge-fake-prices.ts",
     "ebay:check": "tsx admin/ebay-check.ts",
     "db:reset": "supabase db reset",
@@ -34,6 +35,7 @@
     "test:rls": "tsx admin/test-rls.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1180.0",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.2",
     "@tanstack/react-query": "^5.100.14",
