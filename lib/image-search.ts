@@ -65,8 +65,19 @@ export function isBackTitle(title: string): boolean {
 // Ordered, de-duplicated candidate image URLs for a card. Prefers PSA-graded
 // FRONT scans, then PSA, then a plain search; drops back/reverse results. The
 // caller tries each until one downloads.
-export async function searchImageCandidates(name: string, player = "Michael Jordan"): Promise<NonNullable<ImageResult>[]> {
-  const base = buildQuery(name, player);
+/**
+ * `queryOverride` lets a catalog supply its own search terms instead of the ones
+ * derived from the card name. mj-numbered needs it: buildQuery produces the full
+ * "MJ Living Legend Game Action Silver" name, but most sellers write only "Game
+ * Action Silver", so the generated query missed listings that plainly name the
+ * card (seeded as attributes.ebayQuery).
+ */
+export async function searchImageCandidates(
+  name: string,
+  player = "Michael Jordan",
+  queryOverride?: string | null
+): Promise<NonNullable<ImageResult>[]> {
+  const base = queryOverride?.trim() || buildQuery(name, player);
   const seen = new Set<string>();
   const out: NonNullable<ImageResult>[] = [];
   for (const q of [`${base} PSA front`, `${base} PSA`, base]) {

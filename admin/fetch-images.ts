@@ -51,10 +51,10 @@ async function main() {
   console.log(`Image provider: ${activeProvider()}${catalog ? ` · catalog: ${catalog}` : ""}`);
   // Page through: one select is capped at 1000 rows, which silently limited a run
   // to the first thousand imageless cards.
-  type Row = { id: string; name: string; card_number: string | null; image_url: string | null; image_source: string | null; catalog: string };
+  type Row = { id: string; name: string; card_number: string | null; attributes: Record<string, unknown> | null; image_url: string | null; image_source: string | null; catalog: string };
   const cards: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = db.from("cards").select("id, name, card_number, image_url, image_source, catalog").order("tier_id").order("rarity_rank").order("id");
+    let q = db.from("cards").select("id, name, card_number, attributes, image_url, image_source, catalog").order("tier_id").order("rarity_rank").order("id");
     if (catalog) q = q.eq("catalog", catalog);
     if (!force) q = q.is("image_url", null);
     const { data, error } = await q.range(from, from + 999);
@@ -87,8 +87,15 @@ async function main() {
     try {
       // Only candidates whose title is this exact card. Taking the first hit stored
       // the wrong card for oddball issues (a "Team Issue" search returns Topps base).
-      const candidates = (await searchImageCandidates(card.name, playerForCatalog(card.catalog)))
-        .filter((c) => titleMatchesCard(c.title, card.name))
+      // A catalog-supplied query (attributes.ebayQuery) beats one derived from the
+      // card name wherever sellers abbreviate the set.
+      const tuned = (card.attributes?.ebayQuery as string | undefined) ?? null;
+      const candidates = (await searchImageCandidates(card.name, playerForCatalog(card.catalog), tuned))
+        // With --require-number the number IS the identity check, and demanding
+        // every name token on top of it rejects listings that name the card
+        // correctly but abbreviate the set ("Game Action Silver" with no
+        // "Living Legend"). Without the flag, the name gate still does the work.
+        .filter((c) => (requireNumber ? true : titleMatchesCard(c.title, card.name)))
         .filter((c) => !requireNumber || titleHasCardNumber(c.title, card.card_number));
       if (candidates.length === 0) { miss++; console.log(`  – no match: ${card.name}`); }
       else {
