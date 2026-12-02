@@ -7,6 +7,12 @@
  *   npm run fetch:images -- --force   # refetch every card
  *   npm run fetch:images -- --limit 20
  *   npm run fetch:images -- --only-ids ids.json   # just these card ids (JSON array)
+ *   npm run fetch:images -- --require-number        # title must name the card number
+ *
+ * --require-number is for sets whose cards all share one name, where the number
+ * is the only thing telling them apart (Game Action Silver #G1..#G30). Without
+ * it the title matcher strips numbers — right for price comps, but it stores one
+ * listing's photo as every card in the set. Costs coverage, buys correctness.
  *
  * Requires in .env.local: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
  * (eBay provider also needs EBAY_CLIENT_ID / EBAY_CLIENT_SECRET.)
@@ -16,12 +22,13 @@ import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { searchImageCandidates, activeProvider, playerForCatalog } from "../lib/image-search";
 import { downloadAndStore } from "../lib/image-store";
-import { titleMatchesCard } from "../lib/ebay-match";
+import { titleMatchesCard, titleHasCardNumber } from "../lib/ebay-match";
 
 config({ path: ".env.local" });
 
 const force = process.argv.includes("--force");
 const includeVerified = process.argv.includes("--include-verified");
+const requireNumber = process.argv.includes("--require-number");
 const limitArg = process.argv.indexOf("--limit");
 const limit = limitArg !== -1 ? parseInt(process.argv[limitArg + 1], 10) : undefined;
 const catalogArg = process.argv.indexOf("--catalog");
@@ -44,10 +51,10 @@ async function main() {
   console.log(`Image provider: ${activeProvider()}${catalog ? ` · catalog: ${catalog}` : ""}`);
   // Page through: one select is capped at 1000 rows, which silently limited a run
   // to the first thousand imageless cards.
-  type Row = { id: string; name: string; image_url: string | null; image_source: string | null; catalog: string };
+  type Row = { id: string; name: string; card_number: string | null; image_url: string | null; image_source: string | null; catalog: string };
   const cards: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = db.from("cards").select("id, name, image_url, image_source, catalog").order("tier_id").order("rarity_rank").order("id");
+    let q = db.from("cards").select("id, name, card_number, image_url, image_source, catalog").order("tier_id").order("rarity_rank").order("id");
     if (catalog) q = q.eq("catalog", catalog);
     if (!force) q = q.is("image_url", null);
     const { data, error } = await q.range(from, from + 999);
@@ -69,7 +76,10 @@ async function main() {
   }
 
   const todo = limit ? candidates.slice(0, limit) : candidates;
-  console.log(`Fetching images for ${todo.length} card(s)${force ? " (force)" : " (missing only)"}…`);
+  console.log(
+    `Fetching images for ${todo.length} card(s)${force ? " (force)" : " (missing only)"}` +
+      `${requireNumber ? ", title must name the card number" : ""}…`
+  );
   if (skippedVerified) console.log(`  (skipping ${skippedVerified} vision/manually-verified image(s); pass --include-verified to overwrite them)`);
 
   let ok = 0, miss = 0, fail = 0;
@@ -78,7 +88,8 @@ async function main() {
       // Only candidates whose title is this exact card. Taking the first hit stored
       // the wrong card for oddball issues (a "Team Issue" search returns Topps base).
       const candidates = (await searchImageCandidates(card.name, playerForCatalog(card.catalog)))
-        .filter((c) => titleMatchesCard(c.title, card.name));
+        .filter((c) => titleMatchesCard(c.title, card.name))
+        .filter((c) => !requireNumber || titleHasCardNumber(c.title, card.card_number));
       if (candidates.length === 0) { miss++; console.log(`  – no match: ${card.name}`); }
       else {
         let stored: string | null = null;

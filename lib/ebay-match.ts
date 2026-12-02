@@ -47,6 +47,30 @@ export function requiredTokenGroups(name: string): string[][] {
   return groups;
 }
 
+/**
+ * Does this title name this exact card number?
+ *
+ * requiredTokenGroups strips card numbers on purpose: in PRICE comps sellers
+ * write them inconsistently, so demanding one throws away valid sales. For
+ * IMAGES of a numbered insert set that reasoning inverts — every card in
+ * 1998-99 Game Action Silver shares one name, so the number is the only thing
+ * separating #G1 from #G30, and without it a single listing matches all thirty.
+ *
+ * A letter-prefixed number ("G1", "T14") may appear bare or as "#G1". A purely
+ * numeric one must carry the "#", since a loose "14" collides with far too much
+ * other text in a listing title.
+ */
+export function titleHasCardNumber(title: string, cardNumber: string | null | undefined): boolean {
+  const raw = (cardNumber ?? "").trim().replace(/^#+/, "");
+  if (!raw) return false;
+  const esc = raw.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const hashOptional = /[a-z]/i.test(raw);
+  // Boundaries on both sides so "G1" never matches inside "G10", and "14"
+  // never matches inside "140/230" or "1998".
+  const re = new RegExp(`(^|[^a-z0-9])${hashOptional ? "#?" : "#"}${esc}([^a-z0-9]|$)`, "i");
+  return re.test(title);
+}
+
 // Does a title satisfy the year + every distinctive token group?
 export function matchesCard(title: string, year: string | null, groups: string[][]): boolean {
   const t = title.toLowerCase();
