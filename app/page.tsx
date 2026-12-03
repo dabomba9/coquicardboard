@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Layers, Library, Award, TrendingUp, Heart, Share2, ArrowRight } from "lucide-react";
-import { getTiers, getAllCards, getRecentlyPictured, getSiteCounts } from "@/lib/queries";
+import { getTiersCached, getHierarchyCatalog, getRecentlyPictured, getSiteCounts } from "@/lib/queries";
 import { legendArtForCatalog } from "@/lib/legends";
 import { catalogLabel } from "@/lib/catalogs";
 import { CardThumb } from "@/components/card-thumb";
@@ -11,7 +11,7 @@ import { Reveal } from "@/components/reveal";
 import { JsonLd } from "@/components/json-ld";
 import { websiteJsonLd, organizationJsonLd } from "@/lib/structured-data";
 import type { Metadata } from "next";
-import type { CardWithSet, Tier } from "@/lib/types";
+import type { CardWithSet, HierarchyCard, Tier } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -36,11 +36,16 @@ const FEATURES = [
 
 export default async function Home() {
   let tiers: Tier[] = [];
-  let cards: CardWithSet[] = [];
+  let cards: HierarchyCard[] = [];
   let recent: CardWithSet[] = [];
   let counts: { cards: number; pictured: number; priced: number } | null = null;
   try {
-    [tiers, cards, recent, counts] = await Promise.all([getTiers(), getAllCards(), getRecentlyPictured(12), getSiteCounts()]);
+    // The cached readers, not getTiers/getAllCards: those were uncached, and the
+    // home page is the busiest route, so every visit re-read the tier list and
+    // all 378 hierarchy cards. They were 30 and 29 of the top requests in a
+    // 1h50m window, while these two — cached, on this very page — did not
+    // appear at all.
+    [tiers, cards, recent, counts] = await Promise.all([getTiersCached(), getHierarchyCatalog(), getRecentlyPictured(12), getSiteCounts()]);
   } catch {
     /* DB not connected — home still renders */
   }

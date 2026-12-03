@@ -374,6 +374,10 @@ export async function getRelatedVaultCards(
 
 // ---- Catalog (public, read-only) ----
 
+// UNCACHED, and reads through the request-bound client. Fine for the admin and
+// collection pages, which are behind auth and barely trafficked. Keep it off
+// public routes: the home page used this and getAllCards and re-read both on
+// every visit — together the top two GETs in production after the price writer.
 export async function getTiers(): Promise<Tier[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("tiers").select("*").order("rank");
