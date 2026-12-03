@@ -87,3 +87,34 @@ export function aboutCard(a: AboutInput): string[] {
   if (a.hasBack) out.push("Both the front and the back are pictured.");
   return out;
 }
+
+/**
+ * Search terms for a card's outbound eBay/price links.
+ *
+ * The card page used `${card.name} ${player}`, which breaks on TCDB-style names:
+ * they already END with the player, so the query repeated it, and kept the " - "
+ * that separates set from subset. On eBay that scores as an exact-phrase miss —
+ * "…Living Legend - Game Action Silver #G22 Michael Jordan Michael Jordan"
+ * returned 0 exact matches, while "1998 upper deck game action jordan G22 230"
+ * returned the card twice.
+ *
+ * `tuned` is a catalog-supplied query (attributes.ebayQuery) and always wins.
+ * Otherwise: drop the subset dash, and only append the player if the name does
+ * not already name them.
+ */
+export function cardSearchQuery(
+  name: string,
+  player: string,
+  tuned?: string | null
+): string {
+  const t = tuned?.trim();
+  if (t) return t;
+
+  const cleaned = name
+    .replace(/\s+-\s+/g, " ")   // "Living Legend - Game Action" -> one phrase
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const hasPlayer = cleaned.toLowerCase().includes(player.toLowerCase());
+  return hasPlayer ? cleaned : `${cleaned} ${player}`.trim();
+}

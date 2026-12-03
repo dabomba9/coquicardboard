@@ -5,7 +5,7 @@ import { getCardBySlugCached, getCardPricesCached, getPriceCheckCached, getMyWan
 import { priceStats } from "@/lib/card-stats";
 import { ebaySearchUrl, ebaySoldUrl, sportsCardsProUrl, outboundRel } from "@/lib/affiliate";
 import { isRealPriceSource } from "@/lib/prices";
-import { aboutCard, formatCardNumber, printRunFromName } from "@/lib/card-about";
+import { aboutCard, cardSearchQuery, formatCardNumber, printRunFromName } from "@/lib/card-about";
 import { catalogLabel } from "@/lib/catalogs";
 import { setSlug } from "@/lib/vault-sets";
 import { legendArtForCatalog } from "@/lib/legends";
@@ -135,9 +135,13 @@ export default async function CardDetailPage({
   const q = encodeURIComponent(`${card.name} ${player}`);
   // customid is per-PLACEMENT, not just per-card: every link used to report the bare
   // slug, so EPN could not show which surface actually converts.
-  const ebayUrl = ebaySearchUrl(`${card.name} ${player}`, `${card.slug}:find`);
-  const ebaySold = ebaySoldUrl(`${card.name} ${player}`, `${card.slug}:sold`);
-  const scpUrl = sportsCardsProUrl(`${card.name} ${player}`);
+  // `${card.name} ${player}` repeated the player on TCDB-style names (they end
+  // with it) and kept the subset " - ", which eBay scores as an exact-phrase
+  // miss: the G22 sold search returned 0 that way and 2 with the tuned query.
+  const searchQuery = cardSearchQuery(card.name, player, attr("ebayQuery"));
+  const ebayUrl = ebaySearchUrl(searchQuery, `${card.slug}:find`);
+  const ebaySold = ebaySoldUrl(searchQuery, `${card.slug}:sold`);
+  const scpUrl = sportsCardsProUrl(searchQuery);
   const googleUrl = `https://www.google.com/search?tbm=isch&q=${q}`;
 
   // Holographic foil scales with rarity. Vault cards have no tier → no foil.
