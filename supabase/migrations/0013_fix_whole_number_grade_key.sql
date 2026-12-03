@@ -24,6 +24,11 @@
 -- `set search_path` here would silently undo 0012 and reopen the linter
 -- warning it closed.
 
+-- This function and lib/utils.ts holdingGradeKey must produce identical keys,
+-- and nothing can enforce that across the two runtimes, so
+-- tests/grade-key.test.ts pins the format both sides have to match. If you
+-- change the shape here, change it there, and the test should fail first.
+
 create or replace function public.holding_grade_key(
   p_condition text, p_company text, p_grade numeric
 )

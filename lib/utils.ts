@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Holding } from "@/lib/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -23,6 +24,26 @@ export function gradeKey(
     return `${company}${grade}`;
   }
   return "raw";
+}
+
+/**
+ * The same rule, for a holding row.
+ *
+ * This used to exist three times in TypeScript — here, in lib/analytics and a
+ * private copy in lib/portfolio — plus once more in SQL as
+ * public.holding_grade_key. The SQL copy drifted: to_char(10, 'FM999990.9')
+ * leaves a trailing point, so it produced "PSA10." against card_prices' "PSA10"
+ * and graded holdings fell through to the raw price, a $75,000 card reading
+ * $1,500 (migration 0013). Three copies agreeing and one not is exactly how
+ * that hides.
+ *
+ * One rule in TypeScript now. The SQL one cannot share this code, so
+ * tests/grade-key.test.ts pins the format both sides have to produce.
+ */
+export function holdingGradeKey(
+  h: Pick<Holding, "condition_type" | "grading_company" | "grade">
+): string {
+  return gradeKey(h.condition_type, h.grading_company, h.grade);
 }
 
 export function gradeLabel(

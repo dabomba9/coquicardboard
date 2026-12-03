@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gradeKey } from "@/lib/utils";
-import { holdingGradeKey } from "@/lib/analytics";
+import { gradeKey, holdingGradeKey } from "@/lib/utils";
 import type { GradingCompany } from "@/lib/types";
 
 /**
@@ -12,8 +11,9 @@ import type { GradingCompany } from "@/lib/types";
  * because to_char(10, 'FM999990.9') leaves the decimal point behind. A PSA 10
  * worth $189.99 was valued at its $9.99 raw price. Migration 0013 fixed the
  * SQL; these assertions pin the shape the database now has to agree with, and
- * guard the three TypeScript copies (lib/utils, lib/analytics and a private one
- * in lib/portfolio) against drifting apart.
+ * guard the TypeScript and SQL sides against drifting apart. The three
+ * TypeScript copies are now one (lib/utils); SQL cannot share that code, so
+ * these assertions are what hold the two in agreement.
  */
 describe("grade keys", () => {
   it("has no trailing dot on a whole-number grade", () => {
@@ -33,7 +33,7 @@ describe("grade keys", () => {
     expect(gradeKey("graded", "PSA", null)).toBe("raw");
   });
 
-  it("the holdings-shaped copy agrees with the plain one", () => {
+  it("the holdings-shaped form agrees with the plain one", () => {
     const cases: [GradingCompany, number][] = [["PSA", 10], ["BGS", 9.5], ["SGC", 9]];
     for (const [company, grade] of cases) {
       expect(

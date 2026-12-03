@@ -1,3 +1,4 @@
+import { holdingGradeKey } from "@/lib/utils";
 import type { Holding } from "@/lib/types";
 
 export type OwnedCardMeta = {
@@ -18,11 +19,7 @@ export type PriceHistoryRow = {
   recorded_on: string;
 };
 
-export function holdingGradeKey(h: Pick<Holding, "condition_type" | "grading_company" | "grade">): string {
-  return h.condition_type === "graded" && h.grading_company && h.grade != null
-    ? `${h.grading_company}${h.grade}`
-    : "raw";
-}
+
 
 // Best current value (cents) for a holding: grade-matched price → raw → catalog.
 export function holdingValue(

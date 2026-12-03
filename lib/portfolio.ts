@@ -1,3 +1,4 @@
+import { holdingGradeKey } from "@/lib/utils";
 import type { Holding } from "@/lib/types";
 
 export type PriceHistoryRow = {
@@ -7,11 +8,7 @@ export type PriceHistoryRow = {
   recorded_on: string;
 };
 
-function holdingGradeKey(h: Pick<Holding, "condition_type" | "grading_company" | "grade">): string {
-  return h.condition_type === "graded" && h.grading_company && h.grade != null
-    ? `${h.grading_company}${h.grade}`
-    : "raw";
-}
+
 
 // Pure valuation: value the given (current) holdings at each historical month
 // present in `rows`. Matches a holding's grade_key, falls back to raw. All cards
