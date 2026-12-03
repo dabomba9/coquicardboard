@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type {
   CardWithSet, Holding, Tier, CardPrice, Profile, PublicCollection,
-} from "@/lib/types";
+  HierarchyCard,} from "@/lib/types";
 import { valuePortfolioSeries, type PriceHistoryRow } from "@/lib/portfolio";
 
 // ---- Cached catalog reads (global, non-user) ----
@@ -28,17 +28,22 @@ export const getTiersCached = unstable_cache(
 // Hierarchy catalog (cards + their set), parameterized by catalog so the MJ and Kobe
 // hierarchies share one definition. The `catalog` is part of the unstable_cache key —
 // without it the second catalog would serve the first's cached payload.
-export function getHierarchyCatalog(catalog = "mj-hierarchy"): Promise<CardWithSet[]> {
+// Exactly the columns the hierarchy grids read — see HierarchyCard. Selecting
+// "*, sets(*)" here cost 345 KB a fetch against 160 KB for these.
+const HIERARCHY_COLUMNS =
+  "id, slug, name, tier_id, card_number, year, image_url, rarity_rank, is_rookie, is_insert, is_parallel, serial_numbered, sets(name, slug)";
+
+export function getHierarchyCatalog(catalog = "mj-hierarchy"): Promise<HierarchyCard[]> {
   return unstable_cache(
-    async (): Promise<CardWithSet[]> => {
+    async (): Promise<HierarchyCard[]> => {
       const { data, error } = await createAdminClient()
         .from("cards")
-        .select("*, sets(*)")
+        .select(HIERARCHY_COLUMNS)
         .eq("catalog", catalog)
         .order("tier_id")
         .order("rarity_rank");
       if (error) throw error;
-      return (data as CardWithSet[]) ?? [];
+      return (data as unknown as HierarchyCard[]) ?? [];
     },
     ["hierarchy-catalog", catalog],
     { revalidate: 3600, tags: ["catalog", `catalog:${catalog}`] }

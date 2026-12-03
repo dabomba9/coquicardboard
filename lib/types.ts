@@ -44,6 +44,23 @@ export type Card = {
 
 export type CardWithSet = Card & { sets: CardSet | null };
 
+/**
+ * What the hierarchy grids actually render.
+ *
+ * The catalog query used to select every column plus the whole joined set —
+ * 345 KB for mj-hierarchy's 378 cards, of which `attributes` alone is 224 bytes
+ * a row that no grid reads. Supabase's gateway logged that one query 25 times
+ * in an hour, about 200 MB a day, which was essentially the whole egress bill.
+ *
+ * This is deliberately narrower than Card so the compiler, not production,
+ * finds a view that wants a column the query no longer fetches.
+ */
+export type HierarchyCard = Pick<
+  Card,
+  | "id" | "slug" | "name" | "tier_id" | "card_number" | "year"
+  | "image_url" | "rarity_rank" | "is_rookie" | "is_insert" | "is_parallel" | "serial_numbered"
+> & { sets: Pick<CardSet, "name" | "slug"> | null };
+
 export type Profile = {
   id: string;
   username: string;
