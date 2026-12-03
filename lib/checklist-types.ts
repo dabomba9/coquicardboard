@@ -79,6 +79,8 @@ export type ChecklistItem = {
   owned: boolean;
   wanted: boolean;
   imageUrl: string | null;
+  /** TCDB back scan, when the catalog has one (attributes.backImage). */
+  backImage: string | null;
   photos: ChecklistPhoto[];
 };
 

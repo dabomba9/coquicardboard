@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
-import { Check, Pencil, Trash2 } from "lucide-react";
+import { Check, FlipHorizontal2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { setCardOwned, setUserCardOwned, deleteUserCard } from "@/lib/actions/checklist";
 import { ChecklistPhotos } from "@/components/checklist-photos";
@@ -35,6 +35,7 @@ export function ChecklistRow({
   priority?: boolean;
 }) {
   const [owned, setOwned] = useState(item.owned);
+  const [showBack, setShowBack] = useState(false);
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -94,6 +95,12 @@ export function ChecklistRow({
     });
   }
 
+  // What the tile shows: the back when flipped, otherwise the catalog front,
+  // falling back to the owner's first photo for cards with no scan.
+  const face = showBack && item.backImage
+    ? item.backImage
+    : item.imageUrl ?? item.photos[0]?.url ?? null;
+
   const checkboxId = `own-${item.kind}-${item.id}`;
   const pill =
     "rounded-full border border-border/60 px-2 py-0.5 text-[10px] text-muted transition-colors hover:border-border hover:text-accent";
@@ -122,7 +129,10 @@ export function ChecklistRow({
       )}
     >
       <div className="flex gap-3">
-        {/* Thumb — the same tile the catalogs use, sized for a list row */}
+        {/* Thumb — the same tile the catalogs use, sized for a list row.
+            The flip button and the owned badge are SIBLINGS of the Link, never
+            children: a <button> inside an <a> is invalid and browsers mangle it
+            (the same trap vault-explorer documents). */}
         <div className="relative w-20 shrink-0 sm:w-24">
           {item.slug ? (
             <Link href={`/cards/${item.slug}`} className="block">
@@ -132,7 +142,7 @@ export function ChecklistRow({
                   card_number: item.cardNumber,
                   year: item.year,
                   tier_id: 4,
-                  image_url: item.imageUrl ?? item.photos[0]?.url ?? null,
+                  image_url: face,
                   sets: null,
                 }}
                 placeholderArt={placeholderArt}
@@ -147,7 +157,7 @@ export function ChecklistRow({
                 card_number: item.cardNumber,
                 year: item.year,
                 tier_id: 4,
-                image_url: item.photos[0]?.url ?? null,
+                image_url: face,
                 sets: null,
               }}
               placeholderArt={placeholderArt}
@@ -157,6 +167,26 @@ export function ChecklistRow({
             <span className="pointer-events-none absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-black">
               <Check size={12} />
             </span>
+          )}
+          {item.backImage && (
+            <button
+              type="button"
+              onClick={() => setShowBack((b) => !b)}
+              aria-pressed={showBack}
+              aria-label={showBack ? `Show the front of ${item.label}` : `Show the back of ${item.label}`}
+              title={showBack ? "Show front" : "Show back"}
+              className={cn(
+                "absolute bottom-1 left-1 flex h-6 items-center gap-1 rounded-full border px-1.5",
+                "text-[9px] uppercase tracking-wide backdrop-blur transition-colors",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                showBack
+                  ? "border-accent/50 bg-accent/20 text-accent"
+                  : "border-border/60 bg-background/85 text-muted hover:text-accent"
+              )}
+            >
+              <FlipHorizontal2 size={11} />
+              {showBack ? "Back" : "Front"}
+            </button>
           )}
         </div>
 

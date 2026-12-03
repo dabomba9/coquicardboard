@@ -82,6 +82,7 @@ export default async function NumberedPage() {
       owned: ownedIds.has(c.id),
       wanted: wantIds.has(c.id),
       imageUrl: c.image_url,
+      backImage: (a as { backImage?: string | null }).backImage ?? null,
       photos: (photos.byCard.get(c.id) ?? []).map((p) => ({
         id: p.id,
         url: p.public_url,
@@ -114,6 +115,7 @@ export default async function NumberedPage() {
     owned: u.owned,
     wanted: false,
     imageUrl: null,
+    backImage: null,
     photos: (photos.byUserCard.get(u.id) ?? []).map((p) => ({
       id: p.id,
       url: p.public_url,
