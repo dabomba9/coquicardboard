@@ -48,3 +48,6 @@ legends-vault/.cache/
 # Jordan Vault card images: local staging cache only — served from Supabase
 # Storage (vault-images bucket), not committed. Sync with jordan-vault/upload-images.ts
 public/vault/
+
+# Local DB snapshots taken before a bulk price correction — data, not source.
+admin/snapshots/
