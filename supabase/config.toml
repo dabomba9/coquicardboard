@@ -360,6 +360,11 @@ email_optional = false
 # requires no verification review — publish the consent screen rather than
 # leaving it in Testing (that caps you at 100 listed users).
 #
+# Rotating the secret: Google caps an OAuth client at 2 secrets and no longer
+# lets you view or download one after creation, so a slot must be freed before
+# a new secret can be made. This client already holds a second, older secret
+# whose value is lost — delete that one first when you next need to rotate.
+#
 # After changing any of this: npx supabase stop && npx supabase start
 # (plain stop keeps the database; --no-backup would not)
 # Cloud is configured separately, in Auth -> Providers -> Google.
