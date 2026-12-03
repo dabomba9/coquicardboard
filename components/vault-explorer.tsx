@@ -9,6 +9,7 @@ import { CardThumb } from "@/components/card-thumb";
 import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
+import { trackEvent } from "@/components/analytics";
 import { playConfirm } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 import type { VaultItem, VaultParams, SortKey, Facet } from "@/lib/vault-filter";
@@ -72,7 +73,11 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
   useEffect(() => {
     if (firstRun.current) { firstRun.current = false; return; }
     const id = setTimeout(() => {
-      if (text.trim() !== params.q) router.replace(hrefWith({ q: text.trim() || null }), { scroll: false });
+      const q = text.trim();
+      if (q !== params.q) {
+        router.replace(hrefWith({ q: q || null }), { scroll: false });
+        if (q) trackEvent("search", { search_term: q });
+      }
     }, 200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

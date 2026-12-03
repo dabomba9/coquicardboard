@@ -4,17 +4,22 @@ type Redirects = Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>;
 
 const nextConfig: NextConfig = {
   images: {
-    // Card images are self-hosted in Supabase Storage (and historically arbitrary
-    // external URLs). CardThumb renders with `unoptimized`, but allow both hosts.
-    remotePatterns: [
-      { protocol: "https", hostname: "**" },
-      { protocol: "http", hostname: "127.0.0.1", port: "54321" }, // local Supabase Storage
-    ],
+    // Card images live on Cloudflare R2 (migrated from Supabase Storage).
+    // R2_PUBLIC_URL drives both the app and this allowlist — set it to the custom
+    // domain once images.coquicardboard.com is wired up and this updates automatically.
+    remotePatterns: (() => {
+      const r2Url = process.env.R2_PUBLIC_URL ?? "";
+      const r2Host = r2Url ? new URL(r2Url).hostname : "pub-0e9207ea608f449a92daef9de965e2dd.r2.dev";
+      return [
+        { protocol: "https" as const, hostname: r2Host },
+        { protocol: "http" as const, hostname: "127.0.0.1", port: "54321" }, // local Supabase Storage (dev only)
+      ];
+    })(),
     // Next 16 refuses to optimize images served from a local IP — an SSRF guard
     // that returns 400 no matter how remotePatterns is written, which is why
     // every local Supabase Storage thumb failed in dev. Enabled for dev only:
-    // in production these come from hosted Supabase over https, so turning it on
-    // there would widen SSRF reach for nothing.
+    // in production these come from R2 over https, so turning it on there would
+    // widen SSRF reach for nothing.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
   },
   async redirects() {

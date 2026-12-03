@@ -44,6 +44,7 @@ import { CardLightbox } from "@/components/card-lightbox";
 import { WantButton } from "@/components/want-button";
 import { AddToCollectionButton } from "@/components/add-to-collection-button";
 import { ShareButton } from "@/components/share-button";
+import { EbayLink } from "@/components/ebay-link";
 import { PriceChart } from "@/components/price-chart";
 import { RefreshPriceButton } from "@/components/refresh-price-button";
 import { Badge, Button, Panel } from "@/components/ui/primitives";
@@ -273,7 +274,7 @@ export default async function CardDetailPage({
 
           <p className="mt-5 text-xs text-muted">
             Recent sales:{" "}
-            <a href={ebaySold} target="_blank" rel={outboundRel} className="text-accent hover:underline">eBay sold</a>
+            <EbayLink href={ebaySold} rel={outboundRel} className="text-accent hover:underline" cardSlug={card.slug} linkKind="sold">eBay sold</EbayLink>
             {" · "}
             <a href="https://130point.com/sales/" target="_blank" rel="noreferrer" className="text-accent hover:underline">130point</a>
             {" · "}
@@ -282,7 +283,7 @@ export default async function CardDetailPage({
           </p>
           <p className="mt-1.5 text-xs text-muted">
             Find this card:{" "}
-            <a href={ebayUrl} target="_blank" rel={outboundRel} className="text-accent hover:underline">eBay</a>
+            <EbayLink href={ebayUrl} rel={outboundRel} className="text-accent hover:underline" cardSlug={card.slug} linkKind="find">eBay</EbayLink>
             {" · "}
             <a href={googleUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">Google Images</a>
             {psaPopReport && (
