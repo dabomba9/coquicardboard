@@ -102,6 +102,49 @@ anyone holding it.
 - **Email (magic link):** works out of the box on cloud (real emails).
 - **Google (optional):** create an OAuth client in Google Cloud Console; authorized redirect URI = the Supabase callback shown in the provider panel; paste client id/secret into Supabase → Auth → Providers → Google.
 
+### Local auth redirects — the one that silently breaks sign-in
+`supabase/config.toml` holds an allow-list, and the app asks Supabase to return people to
+`${NEXT_PUBLIC_SITE_URL}/callback`, which is the only place `exchangeCodeForSession` runs.
+
+A redirect that isn't on that list **is not reported as an error**. Supabase quietly falls back to
+`site_url`, so the magic link lands on the home page, no code is exchanged, and signing in looks like
+it does nothing at all. Keep these in step:
+
+```toml
+site_url = "http://localhost:3000"            # must match NEXT_PUBLIC_SITE_URL in .env.local
+additional_redirect_urls = [
+  "http://localhost:3000/callback",
+  "http://127.0.0.1:3000/callback",
+]
+```
+
+`localhost` and `127.0.0.1` are separate cookie origins, so a session created on one does not exist
+on the other — list both and then pick one and stay on it. Config changes need
+`npx supabase stop && npx supabase start` (plain `stop` keeps the database; `--no-backup` does not).
+
+### Google sign-in, locally
+The provider is **off** in both local and cloud until credentials exist — `/auth/v1/settings` reports
+`external.google: false`, and clicking the button returns
+`{"error_code":"validation_failed","msg":"Unsupported provider: provider is not enabled"}`.
+
+Sign-in needs only the non-sensitive `openid`/`email`/`profile` scopes, so Google requires **no
+verification review**; publish the consent screen rather than leaving it in Testing, which caps you
+at 100 listed users. Google's authorized redirect URI is the **Supabase** callback, not the site:
+`https://<project-ref>.supabase.co/auth/v1/callback`.
+
+Then add to `config.toml` (secret via env var — never commit it) and restart:
+
+```toml
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = true   # required for local Google sign-in, per config.toml's own comment
+```
+
+Leave `enabled = false` until both env vars are set: starting with it on and no client id fails the
+stack rather than just disabling the button.
+
 ## 4. Vercel
 1. Import the repo at https://vercel.com.
 2. **Environment Variables** (Production):
