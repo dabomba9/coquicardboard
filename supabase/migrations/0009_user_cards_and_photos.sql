@@ -84,6 +84,13 @@ create policy "user_card_photos_all_own" on public.user_card_photos
 -- Read is public, matching the other two buckets, so <img src> works without
 -- signed URLs. Paths carry a random uuid and listing is not granted, so objects
 -- aren't enumerable — but a URL, once shared, is viewable by anyone who has it.
+--
+-- CORRECTION (see 0010): "listing is not granted" was wrong. The select policy
+-- below covers the whole bucket, and the list API is a select on
+-- storage.objects, so anyone with the publishable key could enumerate it —
+-- folder names are user ids. 0010 replaces that policy with an owner-scoped
+-- one. The policy was never what made <img src> work; the bucket's public flag
+-- is. Left here as applied; read 0010 for the current state.
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
