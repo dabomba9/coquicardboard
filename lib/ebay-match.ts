@@ -71,6 +71,46 @@ export function titleHasCardNumber(title: string, cardNumber: string | null | un
   return re.test(title);
 }
 
+/** Parallel names that distinguish otherwise identical cards in a set. */
+const PARALLEL_WORDS = [
+  "silver", "bronze", "gold", "red", "blue", "green",
+  "platinum", "black", "purple", "emerald", "sapphire",
+];
+
+/**
+ * Does the title describe the same VARIANT — parallel and print run?
+ *
+ * titleHasCardNumber alone is not enough. Game Action exists as Silver /230,
+ * Red /2300 and Gold /23, all sharing card numbers G1-G30, so a title reading
+ * "Game Action ... #G1" can be any of the three. A web search for the Silver
+ * returned exactly that: a Red stamped 0037/2300.
+ *
+ * Two checks:
+ *   - a parallel word in OUR card name must appear in the title
+ *   - a print run stated in the title must be OUR print run. Boundaries matter:
+ *     a plain substring test for "/230" also matches inside "/2300".
+ */
+export function titleMatchesVariant(
+  title: string,
+  name: string,
+  printRun: number | null | undefined
+): boolean {
+  const t = title.toLowerCase();
+  const n = name.toLowerCase();
+
+  for (const w of PARALLEL_WORDS) {
+    const re = new RegExp(`\\b${w}\\b`);
+    if (re.test(n) && !re.test(t)) return false;
+  }
+
+  if (printRun) {
+    // "137/230" and "0037/2300" both yield the number after the slash.
+    const runs = [...t.matchAll(/\/\s?0*(\d{1,6})\b/g)].map((m) => Number(m[1]));
+    if (runs.length > 0 && !runs.includes(printRun)) return false;
+  }
+  return true;
+}
+
 // Does a title satisfy the year + every distinctive token group?
 export function matchesCard(title: string, year: string | null, groups: string[][]): boolean {
   const t = title.toLowerCase();

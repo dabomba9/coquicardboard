@@ -22,7 +22,7 @@ import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { searchImageCandidates, activeProvider, playerForCatalog } from "../lib/image-search";
 import { downloadAndStore } from "../lib/image-store";
-import { titleMatchesCard, titleHasCardNumber } from "../lib/ebay-match";
+import { titleMatchesCard, titleHasCardNumber, titleMatchesVariant } from "../lib/ebay-match";
 
 config({ path: ".env.local" });
 
@@ -51,10 +51,10 @@ async function main() {
   console.log(`Image provider: ${activeProvider()}${catalog ? ` · catalog: ${catalog}` : ""}`);
   // Page through: one select is capped at 1000 rows, which silently limited a run
   // to the first thousand imageless cards.
-  type Row = { id: string; name: string; card_number: string | null; attributes: Record<string, unknown> | null; image_url: string | null; image_source: string | null; catalog: string };
+  type Row = { id: string; name: string; card_number: string | null; print_run: number | null; attributes: Record<string, unknown> | null; image_url: string | null; image_source: string | null; catalog: string };
   const cards: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = db.from("cards").select("id, name, card_number, attributes, image_url, image_source, catalog").order("tier_id").order("rarity_rank").order("id");
+    let q = db.from("cards").select("id, name, card_number, print_run, attributes, image_url, image_source, catalog").order("tier_id").order("rarity_rank").order("id");
     if (catalog) q = q.eq("catalog", catalog);
     if (!force) q = q.is("image_url", null);
     const { data, error } = await q.range(from, from + 999);
@@ -96,7 +96,12 @@ async function main() {
         // correctly but abbreviate the set ("Game Action Silver" with no
         // "Living Legend"). Without the flag, the name gate still does the work.
         .filter((c) => (requireNumber ? true : titleMatchesCard(c.title, card.name)))
-        .filter((c) => !requireNumber || titleHasCardNumber(c.title, card.card_number));
+        .filter((c) => !requireNumber || titleHasCardNumber(c.title, card.card_number))
+        // The number alone does not pin the VARIANT: Game Action runs Silver
+        // /230, Red /2300 and Gold /23 over the same G1-G30, so a title reading
+        // "Game Action ... #G1" can be any of them. Without this a web search
+        // for the Silver stored a Red stamped 0037/2300.
+        .filter((c) => !requireNumber || titleMatchesVariant(c.title, card.name, card.print_run));
       if (candidates.length === 0) { miss++; console.log(`  – no match: ${card.name}`); }
       else {
         let stored: string | null = null;

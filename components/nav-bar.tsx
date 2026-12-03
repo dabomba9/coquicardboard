@@ -117,11 +117,21 @@ export function NavBar({ authed, admin }: { authed: boolean; admin: boolean }) {
         { href: "/want-list", label: "Want List" },
       ]
     : [];
-  // MJ Numbered is the owner's own checklist, not a feature every account gets,
-  // so it rides with the admin links rather than the signed-in ones.
-  const adminLinks: Item[] = admin
-    ? [{ href: "/mj-numbered", label: "MJ Numbered" }, { href: "/admin/images", label: "Admin", accent: true }]
-    : [];
+  const adminLinks: Item[] = admin ? [{ href: "/admin/images", label: "Admin", accent: true }] : [];
+
+  // MJ Numbered is the owner's own checklist, so it only exists for admins — but
+  // it belongs INSIDE the Jordan dropdown, not beside it. As a second inline
+  // admin link it blew the bar past its width: the ladder above budgets admins
+  // exactly one extra link at 2xl, and 2xl is the last rung, so there was no
+  // wider breakpoint left to absorb it. In the dropdown it also sits where the
+  // other Jordan catalogs already are.
+  const groups: Group[] = admin
+    ? GROUPS.map((g) =>
+        g.label === "Jordan"
+          ? { ...g, items: [...g.items, { href: "/mj-numbered", label: "MJ Numbered" }] }
+          : g
+      )
+    : GROUPS;
 
   return (
     <header className="font-modern fixed inset-x-0 top-0 z-30 px-3 pt-3 sm:px-4">
@@ -139,7 +149,7 @@ export function NavBar({ authed, admin }: { authed: boolean; admin: boolean }) {
 
         {/* Desktop nav — grouped dropdowns + a couple standalone links */}
         <div className={cn("ml-3 hidden items-center gap-1", showFlex)}>
-          {GROUPS.map((g) => <NavMenu key={g.label} group={g} pathname={pathname} />)}
+          {groups.map((g) => <NavMenu key={g.label} group={g} pathname={pathname} />)}
           <Link href="/guides" className={linkCls(pathname === "/guides")}>Guides</Link>
           {(authedLinks.length > 0 || adminLinks.length > 0) && <span className="mx-1 h-5 w-px bg-border/40" aria-hidden="true" />}
           {[...authedLinks, ...adminLinks].map((l) => (
@@ -194,7 +204,7 @@ export function NavBar({ authed, admin }: { authed: boolean; admin: boolean }) {
       {open && (
         <div className={cn("mx-auto mt-2 max-w-5xl rounded-2xl border border-border/40 bg-background/90 px-4 py-3 shadow-[0_10px_34px_-12px_rgba(0,0,0,0.40)] backdrop-blur-xl", hideAbove)}>
           <div className="flex flex-col gap-1">
-            {GROUPS.map((g) => (
+            {groups.map((g) => (
               <div key={g.label} className="mb-1">
                 <div className="px-3 pb-1 pt-2 font-sans text-[10px] uppercase tracking-wide text-muted">{g.label}</div>
                 {g.items.map((i) => (
