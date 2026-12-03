@@ -84,9 +84,7 @@ export function getCatalogValueMapCached(catalog = "mj-hierarchy"): Promise<[str
 const vaultCatalogCache = new Map<string, { at: number; rows: VaultRow[] }>();
 const VAULT_CATALOG_TTL_MS = 60 * 60 * 1000; // 1h
 
-export async function getVaultCatalog(catalog = "mj-vault"): Promise<VaultRow[]> {
-  const cached = vaultCatalogCache.get(catalog);
-  if (cached && Date.now() - cached.at < VAULT_CATALOG_TTL_MS) return cached.rows;
+async function readVaultCatalogFromDb(catalog: string): Promise<VaultRow[]> {
   const db = createAdminClient();
   const out: VaultRow[] = [];
   const PAGE = 1000;
@@ -102,6 +100,38 @@ export async function getVaultCatalog(catalog = "mj-vault"): Promise<VaultRow[]>
     out.push(...rows);
     if (rows.length < PAGE) break;
   }
+  return out;
+}
+
+/**
+ * Prefer the CDN copy (app/api/catalog/[catalog]) over reading 12k rows again.
+ *
+ * `cache: "no-store"` is deliberate and is the whole point: it keeps Next's Data
+ * Cache out of the way — the thing that is not persisting on this deployment —
+ * so the request goes out to the edge, where the HTTP cache answers it. A miss
+ * costs one trip through our own route, which then does the paged read once for
+ * every instance rather than once per instance.
+ */
+async function readVaultCatalogFromCdn(catalog: string): Promise<VaultRow[] | null> {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!site) return null;
+  try {
+    const res = await fetch(`${site.replace(/\/$/, "")}/api/catalog/${catalog}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as VaultRow[];
+    // A truncated or empty body must not be cached as the catalog.
+    return Array.isArray(rows) && rows.length > 0 ? rows : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getVaultCatalog(catalog = "mj-vault"): Promise<VaultRow[]> {
+  const cached = vaultCatalogCache.get(catalog);
+  if (cached && Date.now() - cached.at < VAULT_CATALOG_TTL_MS) return cached.rows;
+  // Falling back to the database keeps /vault working if the route or the CDN
+  // is unreachable; it is the old behaviour, just no longer the first choice.
+  const out = (await readVaultCatalogFromCdn(catalog)) ?? (await readVaultCatalogFromDb(catalog));
   vaultCatalogCache.set(catalog, { at: Date.now(), rows: out });
   return out;
 }
