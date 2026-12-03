@@ -347,25 +347,23 @@ skip_nonce_check = false
 email_optional = false
 
 [auth.external.google]
-# OFF deliberately. Starting the stack with enabled = true and no client_id
-# FAILS the whole stack — it doesn't just leave the button inert — so this stays
-# false until the two env vars exist.
+# ON. Both env vars exist in .env.local (the secret is never written here).
+# Starting the stack with enabled = true and no client_id FAILS the whole stack
+# rather than just leaving the button inert, so if those vars are ever cleared,
+# set this back to false in the same change.
 #
-# To turn it on:
-#   1. Create an OAuth client (type: Web application) in Google Cloud Console.
-#      Its authorized redirect URI is the SUPABASE callback, not the site:
-#        local  http://127.0.0.1:54321/auth/v1/callback
-#        cloud  https://<project-ref>.supabase.co/auth/v1/callback
-#      Sign-in needs only openid/email/profile, which are non-sensitive, so
-#      Google requires no verification review — publish the consent screen
-#      rather than leaving it in Testing (that caps you at 100 listed users).
-#   2. Add to .env.local (the secret never goes in this file):
-#        SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...
-#        SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=...
-#   3. Flip enabled to true, then: npx supabase stop && npx supabase start
-#      (plain stop keeps the database; --no-backup would not)
-#   4. Cloud is configured separately, in Auth -> Providers -> Google.
-enabled = false
+# The authorized redirect URI on the Google client is the SUPABASE callback,
+# not the site:
+#   local  http://127.0.0.1:54321/auth/v1/callback
+#   cloud  https://<project-ref>.supabase.co/auth/v1/callback
+# Sign-in needs only openid/email/profile, which are non-sensitive, so Google
+# requires no verification review — publish the consent screen rather than
+# leaving it in Testing (that caps you at 100 listed users).
+#
+# After changing any of this: npx supabase stop && npx supabase start
+# (plain stop keeps the database; --no-backup would not)
+# Cloud is configured separately, in Auth -> Providers -> Google.
+enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
 # Required for local sign in with Google auth — see the same note on [auth.external.apple].
