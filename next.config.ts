@@ -17,6 +17,30 @@ const nextConfig: NextConfig = {
     // there would widen SSRF reach for nothing.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
   },
+  // The sitemap is force-dynamic (see app/sitemap.ts — the service-role env it
+  // needs isn't there during the build), and Next answers dynamic routes with
+  // `private, no-cache, no-store, max-age=0, must-revalidate`. So every crawler
+  // hit re-rendered and re-sent it: x-vercel-cache was MISS on every request
+  // while robots.txt, which is static, was HIT.
+  //
+  // The body only changes when cards do, and the data behind it is already
+  // cached for a day, so the response can sit on the CDN for a day too.
+  // stale-while-revalidate keeps the once-a-day cold rebuild (~5.5s) off the
+  // critical path: the CDN serves the previous copy while it refreshes.
+  async headers() {
+    return [
+      {
+        source: "/sitemap.xml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+    ];
+  },
+
   async redirects() {
     const redirects: Redirects = [
       { source: "/hierarchy", destination: "/mj-hierarchy", permanent: true },
