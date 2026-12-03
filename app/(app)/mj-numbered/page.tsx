@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/admin";
 import { getMyHoldings, getMyWantCardIds, getRawPrices } from "@/lib/queries";
 import { getNumberedCatalog, getMyUserCards, getMyPhotos, type PhotoRow } from "@/lib/numbered";
 import { ChecklistExplorer } from "@/components/checklist-explorer";
@@ -10,8 +12,12 @@ import { formatUsd } from "@/lib/utils";
 const DESCRIPTION =
   "The serial-numbered Michael Jordan checklist: Game Action Silver /230, MJx Timepieces Bronze /230 and the Wizards Ultimate Collection /750 extras. Tick off what you own, add your own cards and photos.";
 
-// Private: this is the owner's checklist, reached through the (app) auth gate,
-// so it carries no canonical/OG and asks crawlers not to index it.
+// This is the OWNER'S checklist, not a feature every account gets. The (app)
+// group requires a session; isAdmin narrows that to the ADMIN_EMAILS allowlist,
+// the same gate /admin/images uses. Everyone else gets notFound() — the page
+// doesn't advertise that it exists. The 122 cards stay in the shared catalog
+// (their /cards/<slug> pages are ordinary public card pages); it's the checklist
+// surface, and the ticks/rows/photos behind it, that are private.
 export const metadata: Metadata = {
   title: "MJ Numbered — Game Action Silver /230 checklist",
   description: DESCRIPTION,
@@ -23,6 +29,7 @@ export const dynamic = "force-dynamic";
 export default async function NumberedPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!isAdmin(user?.email)) notFound();
 
   const [catalog, holdings, wantIds, userCards, photos] = await Promise.all([
     getNumberedCatalog(),

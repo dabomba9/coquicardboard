@@ -113,12 +113,15 @@ export function NavBar({ authed, admin }: { authed: boolean; admin: boolean }) {
   const authedLinks: Item[] = authed
     ? [
         { href: "/collection", label: "My Collection" },
-        { href: "/mj-numbered", label: "MJ Numbered" },
         { href: "/analytics", label: "Insights" },
         { href: "/want-list", label: "Want List" },
       ]
     : [];
-  const adminLinks: Item[] = admin ? [{ href: "/admin/images", label: "Admin", accent: true }] : [];
+  // MJ Numbered is the owner's own checklist, not a feature every account gets,
+  // so it rides with the admin links rather than the signed-in ones.
+  const adminLinks: Item[] = admin
+    ? [{ href: "/mj-numbered", label: "MJ Numbered" }, { href: "/admin/images", label: "Admin", accent: true }]
+    : [];
 
   return (
     <header className="font-modern fixed inset-x-0 top-0 z-30 px-3 pt-3 sm:px-4">

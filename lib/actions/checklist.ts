@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/admin";
 import {
   NUMBERED_CATALOG,
   USER_IMAGE_BUCKET,
@@ -14,9 +15,15 @@ function revalidateChecklist() {
   revalidatePath("/collection");
 }
 
+/**
+ * The checklist belongs to the owner (ADMIN_EMAILS), so every action here checks
+ * that — not just that someone is signed in. A Server Action answers a direct
+ * POST, so hiding the page is not the authorization boundary; this is.
+ */
 async function requireUser() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !isAdmin(user.email)) return { supabase, user: null };
   return { supabase, user };
 }
 
