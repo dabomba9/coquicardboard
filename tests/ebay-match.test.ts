@@ -184,6 +184,43 @@ describe("TCDB serial / memorabilia tags (Kobe Vault)", () => {
   });
 });
 
+describe("two-digit numbers in a card name", () => {
+  const atFifty = "1996-97 Topps NBA at 50 #138 Kobe Bryant RC";
+  const base = "1996-97 Topps #138 Kobe Bryant RC";
+
+  it("keeps the number that distinguishes a parallel", () => {
+    // "nba" is a stopword and "at" is too short, so "50" is all that is left to
+    // tell this from the base rookie — which was priced off it.
+    expect(requiredTokenGroups(atFifty).flat()).toContain("50");
+    expect(requiredTokenGroups(base).flat()).not.toContain("50");
+    expect(matcherIdentity(atFifty, "kobe-vault", "138"))
+      .not.toBe(matcherIdentity(base, "kobe-vault", "138"));
+  });
+
+  it("does not mistake a season suffix for a number", () => {
+    // "1996-97" is one season. Keeping "97" would demand it of every listing,
+    // and a listing written "1996 Topps Kobe" does not have it.
+    expect(requiredTokenGroups(base).flat()).not.toContain("97");
+    expect(requiredTokenGroups("2008-09 Upper Deck MVP #12 Kobe Bryant").flat()).not.toContain("09");
+  });
+
+  it("requires a numeric token on digit boundaries, not as a substring", () => {
+    const groups = requiredTokenGroups(atFifty);
+    const year = extractYear(atFifty);
+    expect(matchesCard("1996-97 Topps Kobe Bryant NBA at 50 #138 RC", year, groups)).toBe(true);
+    expect(matchesCard("1996-97 Topps Kobe Bryant #138 NBA 50th Anniversary", year, groups)).toBe(true);
+    // A price or a longer number must not satisfy it.
+    expect(matchesCard("1996-97 Topps Kobe Bryant #138 RC $250", year, groups)).toBe(false);
+    expect(matchesCard("1996-97 Topps Kobe Bryant #138 RC 1950 reprint", year, groups)).toBe(false);
+    expect(matchesCard("1996-97 Topps Kobe Bryant #138 RC", year, groups)).toBe(false);
+  });
+
+  it("still drops single digits, which would admit almost anything", () => {
+    expect(requiredTokenGroups("1999-00 Upper Deck Ultimate Victory - 1 of 1 #114 Michael Jordan").flat())
+      .not.toContain("1");
+  });
+});
+
 describe("cards the matcher cannot tell apart", () => {
   const uv = (subset: string, n = "114") =>
     `1999-00 Upper Deck Ultimate Victory${subset ? ` - ${subset}` : ""} #${n} Michael Jordan`;

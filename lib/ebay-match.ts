@@ -29,7 +29,12 @@ export function requiredTokenGroups(name: string): string[][] {
     .toLowerCase()
     .replace(/\bvar:.*$/, " ")                    // TCDB variant descriptor ("VAR: Gray Back") — sellers phrase it freely
     .replace(/\bsn\d*\b/g, " ")                   // TCDB serial tag ("SN79" = numbered to 79); listings write "/79"
-    .replace(/\b(19|20)\d{2}(\/\d{2})?\b/g, " ") // years
+    // Season suffixes go with the year: "1996-97" is one season, not a year plus
+    // a 97. Only the slash form was stripped before, and the stray "97" was
+    // discarded by the length floor below — so keeping two-digit numbers
+    // suddenly turned every "1996-97" card into one requiring "97" in the
+    // title, which a listing written "1996 Topps Kobe" does not have.
+    .replace(/\b(19|20)\d{2}([-/]\d{2})?\b/g, " ") // years, with season suffix
     .replace(/#[a-z0-9-]+/g, " ")                // card numbers
     .replace(/\/\d+/g, " ")                       // serial /N
     .replace(/\([^)]*\)/g, " ")                   // parentheticals
@@ -51,7 +56,14 @@ export function requiredTokenGroups(name: string): string[][] {
 
   for (const tok of cleaned.split(/\s+/)) {
     const t = tok.trim();
-    if (t.length < 3 || STOPWORDS.has(t) || seen.has(t)) continue;
+    // Two-digit numbers survive the length floor. "NBA at 50" lost every one of
+    // its tokens — "nba" is a stopword, "at" and "50" are too short — so the
+    // 1996-97 Topps NBA at 50 parallel reduced to [[topps]], exactly like the
+    // base #138 Kobe rookie, and was priced off it: of 28 matched listings only
+    // 4 were the parallel. "50" is the one word it has that the base lacks.
+    // Single digits stay out: "1" as a required token admits almost anything.
+    const isShortNumber = /^\d{2}$/.test(t);
+    if ((t.length < 3 && !isShortNumber) || STOPWORDS.has(t) || seen.has(t)) continue;
     seen.add(t);
     groups.push(SYNONYMS[t] ?? [t]);
   }
@@ -126,7 +138,18 @@ export function titleMatchesVariant(
 export function matchesCard(title: string, year: string | null, groups: string[][]): boolean {
   const t = title.toLowerCase();
   if (year && !t.includes(year)) return false;
-  return groups.every((g) => g.some((syn) => t.includes(syn)));
+  return groups.every((g) => g.some((syn) => tokenPresent(t, syn)));
+}
+
+/**
+ * A plain substring test is fine for words but wrong for numbers: requiring
+ * "50" would be satisfied by "1950", "150" or "$250", which is most of what a
+ * card listing contains. Numeric tokens therefore need digit boundaries, so
+ * "NBA at 50" and "50th Anniversary" count while "$250" does not.
+ */
+function tokenPresent(lowerTitle: string, syn: string): boolean {
+  if (!/^\d+$/.test(syn)) return lowerTitle.includes(syn);
+  return new RegExp(`(^|[^0-9])${syn}([^0-9]|$)`).test(lowerTitle);
 }
 
 // Does a listing/search-result title describe this exact card? Same rules as the
