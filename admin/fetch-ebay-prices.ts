@@ -24,7 +24,7 @@ import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
 import { searchEbayListings, ebayConfigured } from "../lib/ebay";
 import { buildQuery, playerForCatalog } from "../lib/image-search";
-import { priceFromListings } from "../lib/ebay-match";
+import { priceFromListings, indistinguishableCardIds } from "../lib/ebay-match";
 import { resolveTarget } from "./safety";
 
 config({ path: ".env.local" });
@@ -134,9 +134,15 @@ async function main() {
     }
     pending = pending.filter((c) => priced.has(c.id));
   }
+  // Cards the matcher cannot tell from a sibling get no price: every listing
+  // that matches one matches the other, so a median would describe the group.
+  const ambiguous = indistinguishableCardIds(cards);
+  const ambiguousPending = pending.filter((c) => ambiguous.has(c.id)).length;
+  pending = pending.filter((c) => !ambiguous.has(c.id));
+
   const todo = limit ? pending.slice(0, limit) : pending;
   console.log(`eBay asking-price refresh — target: ${host}${isLocal ? " (local)" : " (REMOTE)"}`);
-  console.log(`  ${todo.length} card(s)${catalog ? ` · catalog: ${catalog}` : ""}${nameLike ? ` · name like: ${nameLike}` : ""}${missingOnly ? ` · missing grades only (${pending.length} pending of ${cards.length})` : ""}${onlyGrades ? ` · grades: ${[...onlyGrades].join(",")}` : ""}${noImageFirst ? " · imageless first" : ""}${recheckPriced ? " · re-checking existing prices" : ""}`);
+  console.log(`  ${todo.length} card(s)${catalog ? ` · catalog: ${catalog}` : ""}${nameLike ? ` · name like: ${nameLike}` : ""}${missingOnly ? ` · missing grades only (${pending.length} pending of ${cards.length})` : ""}${onlyGrades ? ` · grades: ${[...onlyGrades].join(",")}` : ""}${noImageFirst ? " · imageless first" : ""}${recheckPriced ? " · re-checking existing prices" : ""}${ambiguousPending ? ` · skipping ${ambiguousPending} indistinguishable from a sibling` : ""}`);
 
   let priced = 0, grades = 0, skipped = 0, reused = 0;
   for (const card of todo) {

@@ -7,6 +7,7 @@ import { isAdmin } from "@/lib/admin";
 import { ebayConfigured, searchEbayListings } from "@/lib/ebay";
 import { buildQuery } from "@/lib/image-search";
 import { priceFromListings } from "@/lib/ebay-match";
+import { hasIndistinguishableSibling } from "@/lib/pricing-eligibility";
 
 export type RefreshState = { error?: string; updated?: number; skipped?: number } | null;
 
@@ -26,8 +27,13 @@ export async function refreshCardPrice(cardId: string): Promise<RefreshState> {
 
   const admin = createAdminClient();
   const { data: card } = await admin
-    .from("cards").select("name, tier_id, slug").eq("id", cardId).single();
+    .from("cards").select("name, tier_id, slug, catalog, card_number").eq("id", cardId).single();
   if (!card) return { error: "Card not found." };
+
+  // Refuse rather than attribute a sibling group's listings to this one card.
+  if (await hasIndistinguishableSibling(admin, { id: cardId, name: card.name, catalog: card.catalog, card_number: card.card_number })) {
+    return { error: "This card can't be told apart from another card with the same number, so listings can't be attributed to it." };
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   const base = buildQuery(card.name);

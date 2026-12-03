@@ -27,17 +27,26 @@ async function main() {
   const target = resolveTarget({ cloud });
   const db = createClient(target.url, target.serviceKey, { auth: { persistSession: false } });
 
-  let q = db
-    .from("card_prices")
-    .select("card_id, grade_key, median_cents, last_sale_cents, currency, sample_size, source, as_of, cards!inner(name, catalog, serial_numbered)")
-    .like("source", "ebay%")
-    .not("median_cents", "is", null)
-    .limit(20000);
-  if (serialOnly) q = q.eq("cards.serial_numbered", true);
-  if (nameLike) q = q.ilike("cards.name", nameLike);
-
-  const { data, error } = await q;
-  if (error) throw new Error(error.message);
+  // PostgREST caps a single response at 1000 rows whatever `limit` says, so a
+  // snapshot taken in one call silently held only the first 1000 — a rollback
+  // file that looks complete and is not. Page until a short batch comes back.
+  type Row = Record<string, unknown>;
+  const data: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    let q = db
+      .from("card_prices")
+      .select("card_id, grade_key, median_cents, last_sale_cents, currency, sample_size, source, as_of, cards!inner(name, catalog, serial_numbered)")
+      .like("source", "ebay%")
+      .not("median_cents", "is", null)
+      .order("card_id")
+      .range(from, from + 999);
+    if (serialOnly) q = q.eq("cards.serial_numbered", true);
+    if (nameLike) q = q.ilike("cards.name", nameLike);
+    const { data: batch, error } = await q;
+    if (error) throw new Error(error.message);
+    data.push(...((batch ?? []) as Row[]));
+    if (!batch || batch.length < 1000) break;
+  }
 
   mkdirSync("admin/snapshots", { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");

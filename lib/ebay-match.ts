@@ -231,6 +231,60 @@ export function numberConsistent(title: string, number: RegExp | null): boolean 
  * match the parallel/print run, so a thin set yields no price instead of a
  * confident wrong one.
  */
+/**
+ * Everything the matcher uses to decide whether a listing is this card.
+ *
+ * Two cards with the same identity are indistinguishable to it by
+ * construction: any title matching one matches the other, so a median built
+ * from those listings belongs to the whole group and to no single card.
+ */
+export function matcherIdentity(
+  name: string,
+  catalog: string,
+  cardNumber: string | null | undefined
+): string {
+  return [
+    catalog,
+    (cardNumber ?? "").trim().toLowerCase().replace(/^#+/, ""),
+    extractYear(name) ?? "",
+    JSON.stringify(requiredTokenGroups(name)),
+  ].join("|");
+}
+
+/**
+ * The cards in `all` that share a matcher identity with another card.
+ *
+ * 1,824 of 25,212 cards collide this way — "MVP White #NNO Game 1" through
+ * "Game 96", "Letter A" through "Letter K", the VAR colour variants whose
+ * descriptor requiredTokenGroups strips on purpose because sellers phrase it
+ * freely. Eight subsets of 1999-00 Ultimate Victory shared one pool of four
+ * listings and were published at the same price to the cent, a "1 of 1" among
+ * them at $10.97.
+ *
+ * Pricing these is not a matching problem to be solved with a stricter rule.
+ * The listings do not carry the distinction at all: searched live, not one of
+ * the matched titles named a subset. So the honest answer is no price rather
+ * than one card's pool attributed to all of them.
+ */
+export function indistinguishableCardIds(
+  all: { id: string; name: string; catalog: string; card_number: string | null }[]
+): Set<string> {
+  const byIdentity = new Map<string, string[]>();
+  for (const c of all) {
+    // No number means no sibling group to collide with here.
+    if (!c.card_number) continue;
+    const key = matcherIdentity(c.name, c.catalog, c.card_number);
+    const ids = byIdentity.get(key);
+    if (ids) ids.push(c.id);
+    else byIdentity.set(key, [c.id]);
+  }
+  const out = new Set<string>();
+  for (const ids of byIdentity.values()) {
+    if (ids.length > 1) for (const id of ids) out.add(id);
+  }
+  return out;
+}
+
 export function priceFromListings(
   listings: { title: string; cents: number }[],
   name: string,

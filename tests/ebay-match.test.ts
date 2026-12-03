@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   requiredTokenGroups, matchesCard, gradeMatches, median, priceFromListings, extractYear,
+  matcherIdentity, indistinguishableCardIds,
   isJunkTitle, trimOutliers, titleMatchesCard, cardNumberPattern, numberConsistent,
 } from "@/lib/ebay-match";
 
@@ -180,6 +181,51 @@ describe("TCDB serial / memorabilia tags (Kobe Vault)", () => {
   });
   it("does not strip words that merely start with sn", () => {
     expect(requiredTokenGroups("1997 Fleer Sneaker Sensations #1 Kobe Bryant").flat()).toContain("sneaker");
+  });
+});
+
+describe("cards the matcher cannot tell apart", () => {
+  const uv = (subset: string, n = "114") =>
+    `1999-00 Upper Deck Ultimate Victory${subset ? ` - ${subset}` : ""} #${n} Michael Jordan`;
+
+  it("gives subsets of one set the same identity, because their tokens collide", () => {
+    // "Victory Collection" and "Ultimate Collection" reuse words already in the
+    // set name, and "collection" is a stopword — nothing survives to split them.
+    const a = matcherIdentity(uv("Victory Collection"), "mj-vault", "114");
+    const b = matcherIdentity(uv("Ultimate Collection"), "mj-vault", "114");
+    const c = matcherIdentity(uv("1 of 1"), "mj-vault", "114");
+    expect(a).toBe(b);
+    expect(a).toBe(c);
+  });
+
+  it("keeps genuinely different cards apart", () => {
+    expect(matcherIdentity(uv("Victory Collection"), "mj-vault", "114"))
+      .not.toBe(matcherIdentity(uv("Victory Collection"), "mj-vault", "115"));
+    expect(matcherIdentity("1993 Ultra Power In The Key #2", "mj-hierarchy", "2"))
+      .not.toBe(matcherIdentity("1993 Ultra All-Defensive #2", "mj-hierarchy", "2"));
+    // The Row fix means these no longer collide.
+    expect(matcherIdentity("1997-98 Flair Showcase - Legacy Collection Row 2 #1 Michael Jordan", "mj-vault", "1"))
+      .not.toBe(matcherIdentity("1997-98 Flair Showcase - Legacy Collection Row 3 #1 Michael Jordan", "mj-vault", "1"));
+  });
+
+  it("flags every card in a colliding group and nothing else", () => {
+    const cards = [
+      { id: "a", name: uv("Victory Collection"), catalog: "mj-vault", card_number: "114" },
+      { id: "b", name: uv("Ultimate Collection"), catalog: "mj-vault", card_number: "114" },
+      { id: "c", name: uv("1 of 1"), catalog: "mj-vault", card_number: "114" },
+      { id: "d", name: uv("Victory Collection", "115"), catalog: "mj-vault", card_number: "115" },
+      { id: "e", name: "1986 Fleer #57 Michael Jordan", catalog: "mj-vault", card_number: "57" },
+    ];
+    const flagged = indistinguishableCardIds(cards);
+    expect([...flagged].sort()).toEqual(["a", "b", "c"]);
+  });
+
+  it("ignores cards with no number, which have no sibling group here", () => {
+    const cards = [
+      { id: "a", name: "1991 Star Michael Jordan", catalog: "mj-vault", card_number: null },
+      { id: "b", name: "1991 Star Michael Jordan", catalog: "mj-vault", card_number: null },
+    ];
+    expect(indistinguishableCardIds(cards).size).toBe(0);
   });
 });
 
