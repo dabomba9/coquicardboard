@@ -38,6 +38,17 @@ export function requiredTokenGroups(name: string): string[][] {
 
   const groups: string[][] = [];
   const seen = new Set<string>();
+
+  // "Row 2" is the card's identity in Flair Showcase, but neither half survives
+  // the loop below: "row" is a stopword (generic alone) and "2" is dropped for
+  // being under 3 characters. So every Row of a card collapsed to the same
+  // required tokens — the four Flair Showcase Row N #1 Jordans each reduced to
+  // [[flair],[showcase]], shared 91-100% of their matched listings, and all
+  // priced within $6 of each other off one pool. As a pair it is specific, and
+  // sellers do state it: all 27-28 matched listings named a row.
+  const row = name.toLowerCase().match(/\brow\s*(\d+)\b/);
+  if (row) groups.push([`row ${row[1]}`, `row${row[1]}`]);
+
   for (const tok of cleaned.split(/\s+/)) {
     const t = tok.trim();
     if (t.length < 3 || STOPWORDS.has(t) || seen.has(t)) continue;

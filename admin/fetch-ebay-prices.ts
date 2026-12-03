@@ -62,6 +62,13 @@ const retryNone = process.argv.includes("--retry-none");
 // A miss REPLACES that price with a 'none' marker — the old price came from a
 // looser match and is no longer supported. (Normally a miss never overwrites.)
 const recheckPriced = process.argv.includes("--recheck-priced");
+// Scope a run to cards whose name matches a SQL ilike pattern, e.g.
+//   --name-like "%Row %"
+// Needed when a matcher change affects a handful of cards spread across
+// catalogs, and re-checking every priced card in those catalogs would mean
+// thousands of needless eBay calls.
+const nameLikeArg = process.argv.indexOf("--name-like");
+const nameLike = nameLikeArg !== -1 ? process.argv[nameLikeArg + 1] : null;
 
 const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -86,6 +93,7 @@ async function main() {
   for (let from = 0; ; from += 1000) {
     let q = db.from("cards").select("id, name, tier_id, catalog, image_url, attributes, card_number, print_run, serial_numbered").order("tier_id").order("rarity_rank").order("id");
     if (catalog) q = q.eq("catalog", catalog);
+    if (nameLike) q = q.ilike("name", nameLike);
     if (tier) q = q.eq("tier_id", tier);
     const { data, error } = await q.range(from, from + 999);
     if (error) throw error;
@@ -128,7 +136,7 @@ async function main() {
   }
   const todo = limit ? pending.slice(0, limit) : pending;
   console.log(`eBay asking-price refresh — target: ${host}${isLocal ? " (local)" : " (REMOTE)"}`);
-  console.log(`  ${todo.length} card(s)${catalog ? ` · catalog: ${catalog}` : ""}${missingOnly ? ` · missing grades only (${pending.length} pending of ${cards.length})` : ""}${onlyGrades ? ` · grades: ${[...onlyGrades].join(",")}` : ""}${noImageFirst ? " · imageless first" : ""}${recheckPriced ? " · re-checking existing prices" : ""}`);
+  console.log(`  ${todo.length} card(s)${catalog ? ` · catalog: ${catalog}` : ""}${nameLike ? ` · name like: ${nameLike}` : ""}${missingOnly ? ` · missing grades only (${pending.length} pending of ${cards.length})` : ""}${onlyGrades ? ` · grades: ${[...onlyGrades].join(",")}` : ""}${noImageFirst ? " · imageless first" : ""}${recheckPriced ? " · re-checking existing prices" : ""}`);
 
   let priced = 0, grades = 0, skipped = 0, reused = 0;
   for (const card of todo) {

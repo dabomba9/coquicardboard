@@ -162,6 +162,22 @@ describe("TCDB serial / memorabilia tags (Kobe Vault)", () => {
     expect(memFlat).not.toContain("sn79");
     expect(memFlat).toContain("relics");
   });
+  it("keeps the Row designation, which neither half survives alone", () => {
+    const row2 = "1997-98 Flair Showcase - Legacy Collection Row 2 #1 Michael Jordan";
+    const row3 = "1997-98 Flair Showcase - Legacy Collection Row 3 #1 Michael Jordan";
+    expect(requiredTokenGroups(row2)).toContainEqual(["row 2", "row2"]);
+    // The whole point: Row 2 and Row 3 must no longer reduce to the same thing.
+    expect(requiredTokenGroups(row2)).not.toEqual(requiredTokenGroups(row3));
+
+    const t2 = "1997-98 Flair Showcase - Michael Jordan #1 Row 2";
+    expect(matchesCard(t2, extractYear(row2), requiredTokenGroups(row2))).toBe(true);
+    expect(matchesCard(t2, extractYear(row3), requiredTokenGroups(row3))).toBe(false);
+    // Sellers write it both ways.
+    expect(matchesCard("1997 Flair Showcase Jordan #1 ROW2", extractYear(row2), requiredTokenGroups(row2))).toBe(true);
+  });
+  it("leaves a name without a row designation alone", () => {
+    expect(requiredTokenGroups("1986 Fleer #57 Michael Jordan").flat()).not.toContain("row 1");
+  });
   it("does not strip words that merely start with sn", () => {
     expect(requiredTokenGroups("1997 Fleer Sneaker Sensations #1 Kobe Bryant").flat()).toContain("sneaker");
   });
