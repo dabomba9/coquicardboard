@@ -209,11 +209,23 @@ export function numberConsistent(title: string, number: RegExp | null): boolean 
   return !/#\s?[a-z]*\d/i.test(title); // no "#number" in the title → can't contradict
 }
 
+/**
+ * `strict` is for serial-numbered cards, where numberConsistent's "a title with
+ * no #number can't contradict us" rule is too generous to be safe. A /230 card
+ * has at most one or two live listings, so one stray title decides the median:
+ * card #3 of MJx Timepieces Bronze priced at $223.23 off a listing for #78
+ * ("…BRONZE MICHAEL JORDAN 78" — a bare number, no "#", so it read as
+ * unnumbered) plus one untitled-number listing, while the only genuine #3 on
+ * eBay was $999.99. Under `strict` a title must name OUR number outright and
+ * match the parallel/print run, so a thin set yields no price instead of a
+ * confident wrong one.
+ */
 export function priceFromListings(
   listings: { title: string; cents: number }[],
   name: string,
   gradeKey: string,
-  minSamples = 3
+  minSamples = 3,
+  strict?: { cardNumber?: string | null; printRun?: number | null }
 ): { medianCents: number; count: number } | null {
   const year = extractYear(name);
   const groups = requiredTokenGroups(name);
@@ -221,6 +233,11 @@ export function priceFromListings(
   const matched = listings
     .filter((l) => l.cents > 0 && !isJunkTitle(l.title) && matchesCard(l.title, year, groups) && gradeMatches(l.title, gradeKey))
     .filter((l) => numberConsistent(l.title, number))
+    .filter((l) =>
+      !strict ||
+      (titleHasCardNumber(l.title, strict.cardNumber) &&
+        titleMatchesVariant(l.title, name, strict.printRun))
+    )
     .map((l) => l.cents);
   const cleaned = trimOutliers(matched);
   if (cleaned.length < minSamples) return null;

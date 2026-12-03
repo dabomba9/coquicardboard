@@ -81,10 +81,10 @@ const GRADES = (t: number | null): { key: string; suffix: string }[] => [
 async function main() {
   // Page through: one select is capped at 1000 rows, which silently limited a
   // 12k-card vault to its first thousand.
-  type Row = { id: string; name: string; tier_id: number | null; catalog: string; image_url: string | null; attributes: Record<string, unknown> | null };
+  type Row = { id: string; name: string; tier_id: number | null; catalog: string; image_url: string | null; attributes: Record<string, unknown> | null; card_number: string | null; print_run: number | null; serial_numbered: boolean | null };
   const cards: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = db.from("cards").select("id, name, tier_id, catalog, image_url, attributes").order("tier_id").order("rarity_rank").order("id");
+    let q = db.from("cards").select("id, name, tier_id, catalog, image_url, attributes, card_number, print_run, serial_numbered").order("tier_id").order("rarity_rank").order("id");
     if (catalog) q = q.eq("catalog", catalog);
     if (tier) q = q.eq("tier_id", tier);
     const { data, error } = await q.range(from, from + 999);
@@ -141,7 +141,10 @@ async function main() {
       try {
         const query = g.suffix ? `${base} ${g.suffix}` : base;
         const listings = await searchEbayListings(query);
-        const result = priceFromListings(listings, card.name, g.key, 3);
+        // Serial-numbered cards get the strict matcher: too few listings exist
+        // for a loose match to average out, so a near-miss becomes the price.
+        const result = priceFromListings(listings, card.name, g.key, 3,
+          card.serial_numbered ? { cardNumber: card.card_number, printRun: card.print_run } : undefined);
         if (result) {
           const { medianCents, count } = result;
           await db.from("card_prices").upsert(

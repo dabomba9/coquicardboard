@@ -186,4 +186,42 @@ describe("card number must be in the listing", () => {
     expect(priceFromListings([...others, ...own], "2008-09 Upper Deck Michael Jordan Legacy Collection #1032 Michael Jordan", "raw", 3)).toEqual({ medianCents: 499, count: 3 });
     expect(legacy).toContain("#1032");
   });
+
+  // The live case this came from: eBay's 48 results for MJx Timepieces Bronze
+  // #3 contained one real #3 at $999.99, one listing for #78 whose bare
+  // trailing number read as "unnumbered", and one with no number at all. The
+  // loose matcher published $223.23 as #3's price.
+  it("strict mode keeps a serial-numbered card off its setmates' prices", () => {
+    const name = "1998 Upper Deck MJx - Timepieces Bronze #3 Michael Jordan";
+    const live = [
+      { title: "1998 Upper Deck MJX Michael Jordan #3 MJ Timepieces Bronze /230", cents: 99999 },
+      { title: "1998 UPPER DECK MJX MJ TIMEPIECES DIECUT DIE-CUT BRONZE MICHAEL JORDAN 78", cents: 11900 },
+      { title: "1998-99 Michael Jordan Upper Deck MJx Die-Cut SSP /230 Timepieces Bronze", cents: 22323 },
+    ];
+    // Loose: all three count, and the median is a price for a card we don't have.
+    expect(priceFromListings(live, name, "raw", 3)).toEqual({ medianCents: 22323, count: 3 });
+    // Strict: only the genuine #3 survives, so there is no comp rather than a wrong one.
+    expect(priceFromListings(live, name, "raw", 3, { cardNumber: "3", printRun: 230 })).toBeNull();
+  });
+
+  it("strict mode still prices a card with enough of its own listings", () => {
+    const name = "1998 Upper Deck MJx - Timepieces Bronze #3 Michael Jordan";
+    const own = [19900, 20900, 21900].map((cents) => ({
+      title: "1998 Upper Deck MJx Timepieces Bronze #3 Michael Jordan /230",
+      cents,
+    }));
+    expect(priceFromListings(own, name, "raw", 3, { cardNumber: "3", printRun: 230 })).toEqual({
+      medianCents: 20900,
+      count: 3,
+    });
+  });
+
+  it("strict mode rejects the wrong parallel at the same number", () => {
+    const name = "1998 Upper Deck Michael Jordan Living Legend - Game Action Silver #G22 Michael Jordan";
+    const red = [1, 2, 3].map(() => ({
+      title: "1998-99 Upper Deck Michael Jordan Living Legend Game Action Red #G22 /2300",
+      cents: 5000,
+    }));
+    expect(priceFromListings(red, name, "raw", 3, { cardNumber: "G22", printRun: 230 })).toBeNull();
+  });
 });
