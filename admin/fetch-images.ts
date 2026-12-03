@@ -23,6 +23,7 @@ import { createClient } from "@supabase/supabase-js";
 import { searchImageCandidates, activeProvider, playerForCatalog } from "../lib/image-search";
 import { downloadAndStore } from "../lib/image-store";
 import { titleMatchesCard, titleHasCardNumber, titleMatchesVariant } from "../lib/ebay-match";
+import { resolveTarget } from "./safety";
 
 config({ path: ".env.local" });
 
@@ -37,18 +38,23 @@ const catalog = catalogArg !== -1 ? process.argv[catalogArg + 1] : undefined;
 const idsArg = process.argv.indexOf("--only-ids");
 const onlyIds = idsArg !== -1 ? new Set<string>(JSON.parse(readFileSync(process.argv[idsArg + 1], "utf8"))) : null;
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !serviceKey) {
-  console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local");
+// --cloud, matching fetch-ebay-prices and the other admin scripts. Images
+// themselves go to R2 either way (lib/image-store prefers it when configured),
+// so this only decides which database gets the image_url.
+const cloud = process.argv.includes("--cloud");
+let target: ReturnType<typeof resolveTarget>;
+try {
+  target = resolveTarget({ cloud });
+} catch (e) {
+  console.error((e as Error).message);
   process.exit(1);
 }
 
-const db = createClient(url, serviceKey, { auth: { persistSession: false } });
+const db = createClient(target.url, target.serviceKey, { auth: { persistSession: false } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
-  console.log(`Image provider: ${activeProvider()}${catalog ? ` · catalog: ${catalog}` : ""}`);
+  console.log(`Image provider: ${activeProvider()} · target: ${target.host}${target.isLocal ? " (local)" : " (REMOTE)"}${catalog ? ` · catalog: ${catalog}` : ""}`);
   // Page through: one select is capped at 1000 rows, which silently limited a run
   // to the first thousand imageless cards.
   type Row = { id: string; name: string; card_number: string | null; print_run: number | null; attributes: Record<string, unknown> | null; image_url: string | null; image_source: string | null; catalog: string };
