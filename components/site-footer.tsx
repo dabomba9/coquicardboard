@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CoquiGlyph } from "@/components/coqui-glyph";
 import { PrClock } from "@/components/pr-clock";
+import { EmailSignup } from "@/components/email-signup";
 import { affiliateEnabled } from "@/lib/affiliate";
 
 // Puerto Rico island silhouette — themed to currentColor so it follows the brand
@@ -32,6 +33,7 @@ export function SiteFooter() {
               <PuertoRicoMap className="text-accent" />
               <span>Made in Puerto Rico 🇵🇷 · <PrClock /></span>
             </div>
+            <EmailSignup />
           </div>
 
           <div className="grid grid-cols-2 gap-x-12 gap-y-6 text-sm">
