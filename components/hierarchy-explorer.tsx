@@ -258,11 +258,11 @@ export function HierarchyExplorer({
               className="h-9 w-full rounded-full border border-border/60 bg-foreground/[0.03] pl-9 pr-3.5 text-sm text-foreground transition-colors placeholder:text-muted hover:border-border focus:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
-          <select value={setFilter} onChange={(e) => setSetFilter(e.target.value)} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <select aria-label="Set" value={setFilter} onChange={(e) => setSetFilter(e.target.value)} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <option value="">All sets</option>
             {setNames.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
-          <select value={ownership} onChange={(e) => setOwnership(e.target.value as Ownership)} disabled={!signedIn} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
+          <select aria-label="Ownership" value={ownership} onChange={(e) => setOwnership(e.target.value as Ownership)} disabled={!signedIn} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
             <option value="all">All</option>
             <option value="owned">Owned</option>
             <option value="needed">Needed</option>
@@ -274,11 +274,11 @@ export function HierarchyExplorer({
 
           <div className="ml-auto flex items-center gap-2 text-sm">
             <span className="text-muted">Sort</span>
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <select aria-label="Sort by" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </select>
             <span className="text-muted">Group</span>
-            <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupKey)} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <select aria-label="Group by" value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupKey)} className="h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {hasTiers && <option value="tier">Tier</option>}
               <option value="set">Set</option>
             </select>
@@ -366,7 +366,7 @@ export function HierarchyExplorer({
                           sets: card.set_name ? { name: card.set_name } : null,
                         }}
                         placeholderArt={placeholderArt}
-                        priority={gi === 0 && i === 0}
+                        priority={gi === 0 && i < 4}
                         className={cn(
                           "transition-transform group-hover:-translate-y-1",
                           owned && "border-[var(--gold)]",

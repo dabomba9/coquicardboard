@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { CommandPalette } from "@/components/command-palette";
 import { Analytics } from "@/components/analytics";
 import { Toaster } from "sonner";
+import { preconnect } from "react-dom";
 import type { Viewport } from "next";
 
 // Display: "Jersey 25" — a pixelated varsity jersey-number face, kept for big
@@ -47,6 +48,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  if (process.env.R2_PUBLIC_URL) preconnect(new URL(process.env.R2_PUBLIC_URL).origin);
   return (
     <html
       lang="en"

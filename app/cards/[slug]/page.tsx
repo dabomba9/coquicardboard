@@ -187,7 +187,7 @@ export default async function CardDetailPage({
         <div className="space-y-3">
           <div className={cn("relative overflow-hidden rounded-md border border-border/50 bg-card p-1", foilClass)} style={tierStyle}>
             <CardLightbox imageUrl={card.image_url} alt={card.name}>
-              <CardThumb card={card} full placeholderArt={legendArt} className="w-full !border-0 !shadow-none" />
+              <CardThumb card={card} full priority placeholderArt={legendArt} className="w-full !border-0 !shadow-none" />
             </CardLightbox>
           </div>
           {backImage && (
@@ -274,22 +274,22 @@ export default async function CardDetailPage({
 
           <p className="mt-5 text-xs text-muted">
             Recent sales:{" "}
-            <EbayLink href={ebaySold} rel={outboundRel} className="text-accent hover:underline" cardSlug={card.slug} linkKind="sold">eBay sold</EbayLink>
+            <EbayLink href={ebaySold} rel={outboundRel} className="text-accent underline underline-offset-2 hover:no-underline" cardSlug={card.slug} linkKind="sold">eBay sold</EbayLink>
             {" · "}
-            <a href="https://130point.com/sales/" target="_blank" rel="noreferrer" className="text-accent hover:underline">130point</a>
+            <a href="https://130point.com/sales/" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2 hover:no-underline">130point</a>
             {" · "}
-            <a href={scpUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">SportsCardsPro</a>{" "}
+            <a href={scpUrl} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2 hover:no-underline">SportsCardsPro</a>{" "}
             <span className="text-muted">(eBay, Fanatics, Goldin &amp; more)</span>
           </p>
           <p className="mt-1.5 text-xs text-muted">
             Find this card:{" "}
-            <EbayLink href={ebayUrl} rel={outboundRel} className="text-accent hover:underline" cardSlug={card.slug} linkKind="find">eBay</EbayLink>
+            <EbayLink href={ebayUrl} rel={outboundRel} className="text-accent underline underline-offset-2 hover:no-underline" cardSlug={card.slug} linkKind="find">eBay</EbayLink>
             {" · "}
-            <a href={googleUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">Google Images</a>
+            <a href={googleUrl} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2 hover:no-underline">Google Images</a>
             {psaPopReport && (
               <>
                 {" · "}
-                <a href={psaPopReport} target="_blank" rel="noreferrer" className="text-accent hover:underline">PSA Pop Report ↗</a>
+                <a href={psaPopReport} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2 hover:no-underline">PSA Pop Report ↗</a>
               </>
             )}
           </p>

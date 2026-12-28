@@ -156,7 +156,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
           <div className="ml-auto flex items-center gap-2 text-sm">
             <label className="flex items-center gap-1.5 text-muted"><input type="checkbox" checked={params.hasImage} onChange={(e) => navigate({ img: e.target.checked ? "1" : null })} /> Has image</label>
             <span className="text-muted">Sort</span>
-            <select value={params.sort} onChange={(e) => navigate({ sort: e.target.value === "year" ? null : e.target.value })} className={selectCls}>
+            <select value={params.sort} onChange={(e) => navigate({ sort: e.target.value === "year" ? null : e.target.value })} className={selectCls} aria-label="Sort">
               {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </select>
           </div>
@@ -199,7 +199,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
                         sets: c.manufacturer ? { name: c.manufacturer } : null,
                       }}
                       placeholderArt={placeholderArt}
-                      priority={i === 0}
+                      priority={i < 4}
                       className="transition-transform group-hover:-translate-y-1"
                     />
                   </Link>
@@ -241,13 +241,13 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
             {page > 1 ? (
               <Link href={hrefWith({ page: page - 1 === 1 ? "" : String(page - 1) })} scroll className="rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted transition-colors hover:border-border hover:text-foreground">‹ Prev</Link>
             ) : (
-              <span className="rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted opacity-40">‹ Prev</span>
+              <span aria-disabled="true" className="rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted opacity-40">‹ Prev</span>
             )}
             <span className="font-data text-sm text-muted">Page {page} of {pages}</span>
             {page < pages ? (
               <Link href={hrefWith({ page: String(page + 1) })} scroll className="rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted transition-colors hover:border-border hover:text-foreground">Next ›</Link>
             ) : (
-              <span className="rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted opacity-40">Next ›</span>
+              <span aria-disabled="true" className="rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted opacity-40">Next ›</span>
             )}
           </div>
           {/* Every page, linked — on the plain catalog view only (the one whose pages
@@ -260,7 +260,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
                 n === page ? (
                   <span key={n} aria-current="page" className="px-1 text-foreground">{n}</span>
                 ) : (
-                  <Link key={n} href={hrefWith({ page: n === 1 ? "" : String(n) })} className="px-1 text-muted hover:text-accent">{n}</Link>
+                  <Link key={n} href={hrefWith({ page: n === 1 ? "" : String(n) })} className="px-2.5 py-2 text-muted hover:text-accent">{n}</Link>
                 )
               )}
             </nav>
