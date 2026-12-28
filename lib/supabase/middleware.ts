@@ -6,6 +6,11 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  // Logged-out visitors and crawlers carry no session cookie, so there is
+  // nothing to refresh — skip the auth-server round trip entirely.
+  const hasSession = request.cookies.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
+  if (!hasSession) return response;
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
