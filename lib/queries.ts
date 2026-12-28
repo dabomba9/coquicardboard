@@ -3,6 +3,7 @@ import { vaultSetName } from "@/lib/card-about";
 import { groupVaultSets, type VaultSet } from "@/lib/vault-sets";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchVaultRows, readVaultSnapshot } from "@/lib/vault-snapshot";
 import type {
   CardWithSet, Holding, Tier, CardPrice, Profile, PublicCollection,
   HierarchyCard,} from "@/lib/types";
@@ -85,22 +86,7 @@ const vaultCatalogCache = new Map<string, { at: number; rows: VaultRow[] }>();
 const VAULT_CATALOG_TTL_MS = 60 * 60 * 1000; // 1h
 
 async function readVaultCatalogFromDb(catalog: string): Promise<VaultRow[]> {
-  const db = createAdminClient();
-  const out: VaultRow[] = [];
-  const PAGE = 1000;
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await db
-      .from("cards")
-      .select("id, slug, name, card_number, year, image_url, attributes")
-      .eq("catalog", catalog)
-      .order("rarity_rank")
-      .range(from, from + PAGE - 1);
-    if (error) throw error;
-    const rows = (data as VaultRow[]) ?? [];
-    out.push(...rows);
-    if (rows.length < PAGE) break;
-  }
-  return out;
+  return (await fetchVaultRows(createAdminClient(), catalog)) as VaultRow[];
 }
 
 /**
@@ -131,7 +117,11 @@ export async function getVaultCatalog(catalog = "mj-vault"): Promise<VaultRow[]>
   if (cached && Date.now() - cached.at < VAULT_CATALOG_TTL_MS) return cached.rows;
   // Falling back to the database keeps /vault working if the route or the CDN
   // is unreachable; it is the old behaviour, just no longer the first choice.
-  const out = (await readVaultCatalogFromCdn(catalog)) ?? (await readVaultCatalogFromDb(catalog));
+  // R2 snapshot (free egress) first, then the CDN route, then the database.
+  const out =
+    ((await readVaultSnapshot(catalog)) as VaultRow[] | null) ??
+    (await readVaultCatalogFromCdn(catalog)) ??
+    (await readVaultCatalogFromDb(catalog));
   vaultCatalogCache.set(catalog, { at: Date.now(), rows: out });
   return out;
 }
