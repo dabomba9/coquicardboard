@@ -1,10 +1,12 @@
 import sharp from "sharp";
-import { THUMB_WIDTH } from "./thumbs";
+import { VARIANT_WIDTH, type Variant } from "./thumbs";
 
-export async function makeThumb(original: Buffer): Promise<Buffer> {
+export async function makeVariant(original: Buffer, variant: Variant): Promise<Buffer> {
   return sharp(original)
     .rotate()
-    .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
-    .webp({ quality: 78 })
+    .resize({ width: VARIANT_WIDTH[variant], withoutEnlargement: true })
+    .webp({ quality: variant === "mid" ? 80 : 78 })
     .toBuffer();
 }
+
+export const makeThumb = (original: Buffer) => makeVariant(original, "thumb");

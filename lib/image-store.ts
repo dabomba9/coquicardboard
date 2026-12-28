@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { r2Configured, uploadToR2 } from "./r2-store";
-import { makeThumb } from "./thumb-gen";
-import { thumbPathFor } from "./thumbs";
+import { makeVariant } from "./thumb-gen";
+import { variantPathFor } from "./thumbs";
 
 export const BUCKET = "card-images";
 
@@ -37,12 +37,15 @@ export async function downloadAndStore(
     // Prefer R2 when configured — zero egress fees vs Supabase Storage's quota.
     if (r2Configured()) {
       const url = await uploadToR2(path, buf, contentType);
-      const thumbPath = thumbPathFor(path);
-      if (url && thumbPath) {
-        // Best effort: the grid falls back to the original if the thumb is missing.
-        try {
-          await uploadToR2(thumbPath, await makeThumb(buf), "image/webp");
-        } catch {}
+      if (url) {
+        // Best effort: the UI falls back to the original if a variant is missing.
+        for (const variant of ["thumb", "mid"] as const) {
+          const variantPath = variantPathFor(path, variant);
+          if (!variantPath) continue;
+          try {
+            await uploadToR2(variantPath, await makeVariant(buf, variant), "image/webp");
+          } catch {}
+        }
       }
       return url;
     }

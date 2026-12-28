@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { playSelect } from "@/lib/sfx";
-import { thumbUrlFor } from "@/lib/thumbs";
+import { variantUrlFor } from "@/lib/thumbs";
 import { cn, TIER_COLORS } from "@/lib/utils";
 import type { CardWithSet } from "@/lib/types";
 
@@ -49,7 +49,7 @@ export function CardThumb({
   // homepage's few dozen thumbs were 350–750KB eBay photos shown ~90px wide, but
   // the catalogs would push ~25k distinct images through Vercel's monthly quota.
   optimize?: boolean;
-  // Large detail views: always load the original instead of the 400px grid thumbnail.
+  // Large detail views: load the 900px version instead of the 400px grid thumbnail.
   full?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
@@ -62,7 +62,8 @@ export function CardThumb({
   }, []);
   const c = TIER_COLORS[card.tier_id] ?? TIER_COLORS[4];
   const showImage = card.image_url && !failed;
-  const thumb = full || optimize || thumbFailed ? null : thumbUrlFor(card.image_url);
+  // Grids load the 400px thumb, detail views the 900px mid size; either falls back to the original.
+  const thumb = optimize || thumbFailed ? null : variantUrlFor(card.image_url, full ? "mid" : "thumb");
   const src = thumb ?? card.image_url;
 
   return (
