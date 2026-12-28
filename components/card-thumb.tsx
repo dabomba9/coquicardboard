@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { playSelect } from "@/lib/sfx";
 import { thumbUrlFor } from "@/lib/thumbs";
 import { cn, TIER_COLORS } from "@/lib/utils";
@@ -55,6 +55,11 @@ export function CardThumb({
   const [failed, setFailed] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  // An image that finished before hydration never fires React's onLoad.
+  useEffect(() => {
+    if (imgRef.current?.complete) setLoaded(true);
+  }, []);
   const c = TIER_COLORS[card.tier_id] ?? TIER_COLORS[4];
   const showImage = card.image_url && !failed;
   const thumb = full || optimize || thumbFailed ? null : thumbUrlFor(card.image_url);
@@ -73,17 +78,17 @@ export function CardThumb({
     >
       {showImage ? (
         <>
-          {/* shimmer until the image decodes, then fade it in (no pop-in) */}
+          {/* Shimmer sits underneath until the image has loaded. The image itself is never
+              hidden: an opacity-0 start made it invisible until React hydrated, which
+              delayed Largest Contentful Paint by seconds on phones. */}
           {!loaded && <span className="skeleton absolute inset-0" aria-hidden="true" />}
           <Image
+            ref={imgRef}
             src={src!}
             alt={card.name}
             fill
             sizes="(max-width: 768px) 25vw, 12vw"
-            className={cn(
-              "object-cover transition-[transform,opacity] duration-300 group-hover:scale-[1.05]",
-              loaded ? "opacity-100" : "opacity-0"
-            )}
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.05]"
             unoptimized={!optimize}
             preload={priority}
             onLoad={() => setLoaded(true)}
