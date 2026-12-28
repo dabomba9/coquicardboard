@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { playSelect } from "@/lib/sfx";
+import { thumbUrlFor } from "@/lib/thumbs";
 import { cn, TIER_COLORS } from "@/lib/utils";
 import type { CardWithSet } from "@/lib/types";
 
@@ -36,6 +37,7 @@ export function CardThumb({
   placeholderArt,
   priority,
   optimize = false,
+  full = false,
 }: {
   card: ThumbCard;
   className?: string;
@@ -47,11 +49,16 @@ export function CardThumb({
   // homepage's few dozen thumbs were 350–750KB eBay photos shown ~90px wide, but
   // the catalogs would push ~25k distinct images through Vercel's monthly quota.
   optimize?: boolean;
+  // Large detail views: always load the original instead of the 400px grid thumbnail.
+  full?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const [thumbFailed, setThumbFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const c = TIER_COLORS[card.tier_id] ?? TIER_COLORS[4];
   const showImage = card.image_url && !failed;
+  const thumb = full || optimize || thumbFailed ? null : thumbUrlFor(card.image_url);
+  const src = thumb ?? card.image_url;
 
   return (
     <div
@@ -69,7 +76,7 @@ export function CardThumb({
           {/* shimmer until the image decodes, then fade it in (no pop-in) */}
           {!loaded && <span className="skeleton absolute inset-0" aria-hidden="true" />}
           <Image
-            src={card.image_url!}
+            src={src!}
             alt={card.name}
             fill
             sizes="(max-width: 768px) 25vw, 12vw"
@@ -80,7 +87,7 @@ export function CardThumb({
             unoptimized={!optimize}
             preload={priority}
             onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
+            onError={() => (thumb ? setThumbFailed(true) : setFailed(true))}
           />
         </>
       ) : (

@@ -34,7 +34,7 @@ export default async function ManageCardPage({
       <Link href="/collection" className="text-sm text-muted hover:text-foreground">← My Collection</Link>
 
       <div className="mt-4 grid gap-6 sm:grid-cols-[160px_1fr]">
-        <CardThumb card={card} placeholderArt={legendArtForCatalog(card.catalog)} className="w-full" />
+        <CardThumb card={card} full placeholderArt={legendArtForCatalog(card.catalog)} className="w-full" />
         <div>
           {/* Vault cards have no tier — this rendered a bare "Tier" chip. */}
           {card.tier_id != null && (

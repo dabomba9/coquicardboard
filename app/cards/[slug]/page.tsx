@@ -187,14 +187,14 @@ export default async function CardDetailPage({
         <div className="space-y-3">
           <div className={cn("relative overflow-hidden rounded-md border border-border/50 bg-card p-1", foilClass)} style={tierStyle}>
             <CardLightbox imageUrl={card.image_url} alt={card.name}>
-              <CardThumb card={card} placeholderArt={legendArt} className="w-full !border-0 !shadow-none" />
+              <CardThumb card={card} full placeholderArt={legendArt} className="w-full !border-0 !shadow-none" />
             </CardLightbox>
           </div>
           {backImage && (
             <div>
               <div className="relative overflow-hidden rounded-md border border-border/50 bg-card p-1">
                 <CardLightbox imageUrl={backImage} alt={`${card.name} (back)`}>
-                  <CardThumb card={{ ...card, image_url: backImage }} placeholderArt={legendArt} className="w-full !border-0 !shadow-none" />
+                  <CardThumb card={{ ...card, image_url: backImage }} full placeholderArt={legendArt} className="w-full !border-0 !shadow-none" />
                 </CardLightbox>
               </div>
               <p className="mt-1 text-[10px] uppercase tracking-wide text-muted">Back</p>
