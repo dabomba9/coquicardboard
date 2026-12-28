@@ -3,6 +3,20 @@ import type { NextConfig } from "next";
 type Redirects = Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>;
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   images: {
     // Card images live on Cloudflare R2 (migrated from Supabase Storage).
     // R2_PUBLIC_URL drives both the app and this allowlist — set it to the custom
