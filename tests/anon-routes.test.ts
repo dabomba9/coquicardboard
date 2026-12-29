@@ -15,6 +15,9 @@ describe("anon routes", () => {
   it("keeps signed-in users on the live page when it is personalised", () => {
     expect(anonRewritePath("/cards/abc-123", true)).toBeNull();
     expect(anonRewritePath("/mj-hierarchy", true)).toBeNull();
+    // set checklists show your progress when signed in
+    expect(anonRewritePath("/sets/mj-vault/1986-fleer", true)).toBeNull();
+    expect(anonRewritePath("/sets", true)).toBe("/anon/v1/sets");
     // identical for everyone, so the cached copy is fine
     expect(anonRewritePath("/guides/grading-basics", true)).toBe("/anon/v1/guides/grading-basics");
     expect(anonRewritePath("/", true)).toBe("/anon/v1");
