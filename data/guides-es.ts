@@ -57,6 +57,43 @@ export const GUIDES_ES: Record<string, GuideEs> = {
       "Una nota sobre lo que esta página no muestra. El vault registra todas las tarjetas de Clemente de sus días como jugador, pero muchas de las emisiones menos comunes —paquetes de fotos de equipo, fotos publicitarias, tatuajes y stickers— rara vez se negocian, y de algunas no hay ninguna copia con imagen que podamos conseguir. Esas tarjetas dicen «No recent sales yet» o muestran una imagen de relleno. Eso refleja lo pocas que sobreviven y cambian de manos, no un vacío que se resolvería buscando más.",
     ],
   },
+  "harmon-killebrew-topps-run": {
+    title: "Harmon Killebrew en Topps, 1955–1975: el set principal y ocho tarjetas de líderes de jonrones",
+    excerpt: "Una tarjeta Topps casi todos los años durante dos décadas, un vacío en 1957 que dice dónde estaba, y las tarjetas de líderes que siguen su poder.",
+    cardHeading: "Todas las tarjetas del set principal de Topps de Killebrew, 1955–1975",
+    body: [
+      "El Killebrew Vault reúne 252 tarjetas emitidas de 1955 a 1976. Topps suma 114 de ellas, y O-Pee-Chee, Post, Bazooka y los paquetes de fotos de Jay Publishing completan casi todo el resto. La columna vertebral es la serie del set principal: una tarjeta base de Topps cada año, desde la de novato 1955 #124 hasta la 1975 #640, con una sola excepción.",
+      "Esa excepción es 1957. No existe una Topps de Killebrew de 1957. Su única tarjeta de 1957 en el vault es una emisión del equipo Chattanooga Lookouts, porque ahí pasó gran parte de esa temporada, en las menores. Regresa al set de Topps en 1958 con la #288 y ya no sale de él. Si contamos las dos variantes de la #164 de 1956, reverso gris y reverso blanco, la serie completa del set principal suma 21 tarjetas en 20 años. Una de ellas lleva una nota que importa a los coleccionistas: la 1963 #500 está marcada como short print.",
+      "Las tarjetas más reveladoras son las que comparte. Killebrew lideró la Liga Americana en jonrones seis veces, y las tarjetas de Líderes de jonrones de la Liga Americana de Topps que hay en el vault lo incluyen en ocho temporadas distintas: 1961, 1962, 1963, 1964, 1966, 1967, 1969 y 1970. La temporada de 1969 también produjo la Topps 1975 #207, que lo une a Willie McCovey como los Jugadores Más Valiosos de las dos ligas. Leídas en orden, esas tarjetas de líderes son el resumen de su mejor época, impreso un año a la vez.",
+      "El vault también muestra cómo la franquicia se mudó con él. Los primeros paquetes de fotos son emisiones de los Washington Senators, de Jay Publishing en 1959 y 1960. Desde 1961 el equipo fue los Minnesota Twins, y la cantidad de tarjetas sube con él: 26 tarjetas de 1962, 28 de 1968 y 26 de 1971, los tres años más movidos del vault.",
+      "Una nota sobre lo que esta página no muestra. Muchas de las emisiones poco comunes —paquetes de fotos de equipos, cajas de fósforos, estampillas y premios promocionales— rara vez se negocian, así que dicen «No recent sales yet» o muestran una imagen de relleno. Eso refleja lo pocas veces que cambian de manos, no un vacío que se resolvería buscando más.",
+    ],
+  },
+  "black-mamba-tier-kobe-grails": {
+    title: "El nivel Black Mamba: los 16 grails de Kobe Bryant, y por qué diez vienen de una sola temporada",
+    excerpt: "La cima de la Jerarquía Mamba es su año de novato más un puñado de autógrafos modernos, y casi nada entre ambos.",
+    cardHeading: "Las 16 tarjetas Black Mamba",
+    body: [
+      "La Jerarquía Mamba ordena 75 tarjetas de Kobe Bryant en tres niveles: 16 en Black Mamba, 24 en Mamba Mentality y 35 en Foundation. No hay una jerarquía de Kobe publicada que seguir, así que esta es una selección propia, valorada con los mismos criterios que la Jerarquía de Michael Jordan: valor, demanda, escasez y cómo se ve la tarjeta. Los niveles son una decisión de criterio. Los patrones dentro de ellos no lo son.",
+      "Diez de las dieciséis tarjetas Black Mamba son de una sola temporada, 1996–97, su año de novato. La lista parece un recorrido por los productos premium de la época: la Topps Chrome #138 y su Refractor, la Bowman's Best Atomic Refractor, la Finest Bronze Refractor, la Flair Showcase Legacy Collection Row 0, la SkyBox Premium Star Rubies, la Metal Precious Metal Gem, la SP, la SkyBox Z-Force Zebut Z-peat y la E-X2000 Star Date 2000.",
+      "Las otras seis saltan hacia adelante. Cinco son autógrafos de 2003–04 a 2016–17, todos numerados en serie: la Upper Deck Exquisite Emblems of Endorsement a /15, el autógrafo doble Exquisite Logoman con Magic Johnson a 1/1, la Panini Immaculate Autographed Patches a /100, la Flawless Patch Autographs a /25 y la National Treasures Signatures a /35. La sexta, la Prizm Downtown Bound de 2012–13, es la única tarjeta moderna del nivel sin firma.",
+      "Lo que falta es el medio. Ninguna tarjeta Black Mamba es de 1997–98 hasta 2002–03, las temporadas que incluyen sus primeros tres campeonatos. El mismo peso se repite en toda la jerarquía: 46 de sus 75 tarjetas son de 1996. La cima del mercado de Kobe es su primera temporada y la era posterior de autógrafos de gama alta, no los años en que ganaba títulos.",
+      "Es lo opuesto al panorama de Jordan. El nivel superior de la Jerarquía de MJ se concentra en 1996–98, cerca del final de su carrera, cuando la numeración en serie y los inserts de tirada corta se impusieron. La temporada de novato de Kobe cayó justo en esa misma ventana. Sus primeras tarjetas se imprimieron en pleno auge de los inserts premium, y la jerarquía lo refleja.",
+    ],
+  },
+  "every-tier-1-jordan-card": {
+    title: "Todas las tarjetas del Nivel 1 de Michael Jordan, y qué significa realmente el Nivel 1",
+    excerpt: "Las 27 tarjetas del nivel superior, y por qué 25 de ellas vienen de solo tres años.",
+    cardHeading: "Las 27 tarjetas del Nivel 1",
+    body: [
+      "El Nivel 1, La Cima, reúne 27 tarjetas. Si miras cuándo se imprimieron, algo salta a la vista: 25 de las 27 son de 1996, 1997 o 1998, y 15 son solo de 1997. La cima del mundo de las tarjetas de Michael Jordan no está repartida a lo largo de su carrera. Se concentra casi por completo en una ventana de tres años cerca del final.",
+      "Esa ventana es la era de los inserts premium. La numeración en serie se volvió común, los fabricantes empezaron a imprimir paralelos de tirada deliberadamente diminuta y se inventó, más o menos como la conocemos hoy, la tarjeta que todos persiguen. Veintitrés de estas 27 tarjetas llevan una tirada indicada, desde /150 hasta la NBA Hoops Starting Five #23 de 1998 a /5. La escasez dejó de ser un accidente de supervivencia y pasó a ser un número impreso en la tarjeta.",
+      "Solo dos tarjetas escapan de esa ventana, y son las dos de novato: la Star #101 de 1984 y la Fleer #57 de 1986. Ninguna está numerada en serie. Se ganan su lugar de otra manera: son el comienzo, y de eso solo hay uno. Otras dos tarjetas están en la era pero no llevan tirada alguna, la Ultra Stars Gold #1 de 1997 y la E-X2001 Jambalaya #6 de 1997, ambas raras por la realidad de su producción y no por un número estampado.",
+      "También se ve cómo se agrupan los sets. La Flair Showcase Legacy Collection de 1997 aporta cuatro tarjetas —las Rows 0 a 3, la escalera completa— y la edición de 1996 aporta tres más. En todo el nivel, 27 tarjetas vienen de 17 sets distintos, así que aproximadamente un tercio llega en grupo y no solo. Cuando un set aparece más de una vez aquí, suele ser porque el set mismo se diseñó como una persecución por niveles.",
+      "Una nota honesta sobre el valor. Diez de estas 27 muestran hoy un precio pedido en vivo en eBay; el resto dice «No recent sales yet». Eso no es tanto un vacío del rastreador como un hecho sobre las tarjetas. El precio aquí solo cuenta anuncios que realmente coinciden con la tarjeta, y no valora un paralelo numerado con comparables de su versión base. Para una tarjeta con una tirada de 5, muchas veces no hay nada en el mercado con qué compararla. Un precio vacío suele decirte algo cierto sobre la escasez.",
+      "La forma práctica de usar este nivel: tómalo como un mapa de cómo se ve el techo, no como una lista de compras. La mayoría de las colecciones nunca tendrán una PMG. Pero saber que la cima es un fenómeno de 1996–98 te dice dónde buscar cuando quieres una tarjeta que se sienta como lo más alto del pasatiempo, y los niveles de abajo completan la versión alcanzable de la misma historia.",
+    ],
+  },
 };
 
 export const GUIDE_SLUGS_ES = Object.keys(GUIDES_ES);

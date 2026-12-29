@@ -42,10 +42,14 @@ describe("Spanish guides", () => {
     expect(g.title).not.toBe(en.title);
   });
 
+  it("covers every guide on the site, so the English list can't grow past the Spanish one unnoticed", () => {
+    expect(GUIDES.filter((g) => !hasSpanishGuide(g.slug)).map((g) => g.slug)).toEqual([]);
+  });
+
   it("knows which guides are translated", () => {
     expect(hasSpanishGuide("raw-vs-graded")).toBe(true);
-    expect(hasSpanishGuide("every-tier-1-jordan-card")).toBe(false);
-    expect(getGuideEs("every-tier-1-jordan-card")).toBeUndefined();
+    expect(hasSpanishGuide("every-tier-1-jordan-card")).toBe(true);
+    expect(hasSpanishGuide("nope")).toBe(false);
     expect(getGuideEs("nope")).toBeUndefined();
   });
 });

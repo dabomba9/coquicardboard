@@ -14,7 +14,7 @@ export default function GuidesEs() {
   return (
     <div lang="es" className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="font-display text-lg uppercase tracking-tight">Guías</h1>
-      <p className="mt-1 text-sm text-muted">Guías de coleccionismo para recorrer la jerarquía. Más guías están disponibles en inglés.</p>
+      <p className="mt-1 text-sm text-muted">Guías de coleccionismo para recorrer la jerarquía.</p>
       <div className="mt-6 space-y-3">
         {spanishGuides().map((g) => (
           <Link key={g.slug} href={`/es/guides/${g.slug}`} className="group block">
