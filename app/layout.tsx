@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/page-transition";
 import type { Metadata } from "next";
 import { Jersey_25, VT323 } from "next/font/google";
 import "./globals.css";
@@ -64,7 +65,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Providers>
           <SiteNav />
           <CommandPalette />
-          <main className="flex-1 pt-[5.5rem]">{children}</main>
+          <main className="flex-1 pt-[5.5rem]"><PageTransition>{children}</PageTransition></main>
           <SiteFooter />
           <Toaster
             theme="system"

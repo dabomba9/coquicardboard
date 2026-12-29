@@ -641,3 +641,27 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), var(--background) calc(5% - 2px) 5%);
   pointer-events: none;
 }
+
+/* Page transitions: the new page is revealed left-to-right in 8 chunky steps over the old one
+   (the old page just stays put underneath). Next's template wraps pages in <ViewTransition>. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.pixel-out) {
+  animation: none;
+}
+::view-transition-new(.pixel-in) {
+  animation: 280ms steps(8, end) both pixel-wipe;
+}
+@keyframes pixel-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
