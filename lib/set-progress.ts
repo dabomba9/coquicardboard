@@ -19,7 +19,7 @@ export function setProgress(cards: ProgressCard[], ownedIds: ReadonlySet<string>
 
 /**
  * The cards you'd add next: missing cards with a known price first, cheapest first (the quickest
- * way to close the gap), then unpriced ones in checklist order. `prices` maps card id → dollars.
+ * way to close the gap), then unpriced ones in checklist order. `prices` maps card id → price (any one unit).
  */
 export function nextMissing<T extends ProgressCard>(
   cards: T[],
