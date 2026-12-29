@@ -237,37 +237,35 @@ export const getCardBySlugCached = unstable_cache(
   { revalidate: 3600, tags: ["catalog"] }
 );
 
-export const getCardPricesCached = unstable_cache(
-  async (cardId: string): Promise<CardPrice[]> => {
+// One round trip for everything the card page needs about prices: the real
+// marketplace (eBay) rows, plus the source='none' sentinel row the pricing scripts
+// write when eBay was checked and nothing matched (lets an unpriced card page say
+// "checked, nothing listed" instead of implying no one has looked; null if never
+// checked). Prices only change in the nightly refresh, which revalidates the
+// "prices" tag, so a long TTL is safe.
+export const getCardPriceDataCached = unstable_cache(
+  async (cardId: string): Promise<{ prices: CardPrice[]; lastChecked: string | null }> => {
     const { data } = await createAdminClient()
       .from("card_prices")
       .select("*")
       .eq("card_id", cardId)
-      .like("source", "ebay%"); // real marketplace prices only
-    return (data as CardPrice[]) ?? [];
+      .or("source.like.ebay*,source.eq.none");
+    const rows = (data as CardPrice[]) ?? [];
+    const prices = rows.filter((r) => r.source.startsWith("ebay")); // real marketplace prices only
+    const checks = rows.filter((r) => r.source === "none").map((r) => r.as_of).sort();
+    return { prices, lastChecked: checks[checks.length - 1] ?? null };
   },
-  ["card-prices"],
-  { revalidate: 3600, tags: ["prices"] }
+  ["card-price-data"],
+  { revalidate: 21600, tags: ["prices"] }
 );
 
-// When eBay was last checked for this card and had nothing that matched — the
-// pricing scripts record that as a source='none' row. Lets an unpriced card page
-// say "checked, nothing listed" instead of implying no one has looked. Null if
-// never checked.
-export const getPriceCheckCached = unstable_cache(
-  async (cardId: string): Promise<string | null> => {
-    const { data } = await createAdminClient()
-      .from("card_prices")
-      .select("as_of")
-      .eq("card_id", cardId)
-      .eq("source", "none")
-      .order("as_of", { ascending: false })
-      .limit(1);
-    return ((data as { as_of: string }[] | null) ?? [])[0]?.as_of ?? null;
-  },
-  ["card-price-check"],
-  { revalidate: 3600, tags: ["prices"] }
-);
+export async function getCardPricesCached(cardId: string): Promise<CardPrice[]> {
+  return (await getCardPriceDataCached(cardId)).prices;
+}
+
+export async function getPriceCheckCached(cardId: string): Promise<string | null> {
+  return (await getCardPriceDataCached(cardId)).lastChecked;
+}
 
 export const getPriceHistoryCached = unstable_cache(
   async (cardId: string): Promise<PriceSeries[]> => {
@@ -288,7 +286,7 @@ export const getPriceHistoryCached = unstable_cache(
       .sort((a, b) => order(a.grade_key) - order(b.grade_key));
   },
   ["price-history"],
-  { revalidate: 3600, tags: ["prices"] }
+  { revalidate: 21600, tags: ["prices"] }
 );
 
 export const getRelatedCardsCached = unstable_cache(
@@ -444,12 +442,17 @@ export async function getPortfolioSeries(holdings: Holding[]): Promise<{ date: s
 // Distinct number of collectors who own this card. Uses the server-only
 // service-role client to read across users (RLS-bypassing), returning ONLY an
 // aggregate count — no identities. Safe for a public page.
-export async function getCardOwnerCount(cardId: string): Promise<number> {
-  const { createAdminClient } = await import("@/lib/supabase/admin");
-  const admin = createAdminClient();
-  const { data } = await admin.from("holdings").select("user_id").eq("card_id", cardId);
-  return new Set(((data as { user_id: string }[]) ?? []).map((r) => r.user_id)).size;
-}
+export const getCardOwnerCount = unstable_cache(
+  async (cardId: string): Promise<number> => {
+    const { createAdminClient } = await import("@/lib/supabase/admin");
+    const admin = createAdminClient();
+    const { data } = await admin.from("holdings").select("user_id").eq("card_id", cardId);
+    return new Set(((data as { user_id: string }[]) ?? []).map((r) => r.user_id)).size;
+  },
+  ["card-owner-count"],
+  // Cached: it ran on every render. A count that lags a few hours is fine.
+  { revalidate: 21600, tags: ["holdings"] }
+);
 
 export async function getRelatedCards(setId: string, excludeId: string, limit = 12): Promise<CardWithSet[]> {
   const supabase = await createClient();
