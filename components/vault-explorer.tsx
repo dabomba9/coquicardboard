@@ -17,6 +17,7 @@ import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/components/analytics";
 import { playConfirm } from "@/lib/sfx";
+import { pixelBurstFrom } from "@/lib/pixel-burst";
 import { cn } from "@/lib/utils";
 import { saveScroll, takeScroll } from "@/lib/scroll-memory";
 import { countColumns, isGridKey, nextGridIndex } from "@/lib/grid-nav";
@@ -173,6 +174,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
       if (res?.error) { toast.error(res.error); return; }
       setOwnedLocal((prev) => new Set(prev).add(t.id));
       playConfirm();
+      pixelBurstFrom(document.querySelector(`[data-tile-index="${tiles.indexOf(t)}"]`));
       const holdingId = "holdingId" in res ? res.holdingId : undefined;
       toast.success("Added to your collection", holdingId ? {
         action: {

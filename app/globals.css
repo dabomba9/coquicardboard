@@ -709,3 +709,45 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 @media (prefers-reduced-motion: reduce) {
   .palette-pop { animation: none; }
 }
+
+/* Pixel burst when a card is added (lib/pixel-burst.ts). */
+.pixel-bit {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  background: var(--c);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 70;
+  animation: pixel-bit 700ms steps(7, end) both;
+}
+@keyframes pixel-bit {
+  0% { transform: translate(0, 0); opacity: 1; }
+  40% { transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.7 - 16px)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 14px)); opacity: 0; }
+}
+.pixel-plus {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  color: #ffd84a;
+  text-shadow: 2px 2px 0 #2a1606;
+  pointer-events: none;
+  z-index: 71;
+  animation: pixel-plus 800ms steps(8, end) both;
+}
+@keyframes pixel-plus {
+  from { transform: translateY(0); opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: translateY(-34px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-burst { display: none; }
+}

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { quickAddOwned } from "@/lib/actions/holdings";
 import { playConfirm } from "@/lib/sfx";
+import { pixelBurstFrom } from "@/lib/pixel-burst";
 import { Button } from "@/components/ui/primitives";
 
 /** Adds one raw copy of a card to the signed-in user's collection (idempotent-ish
@@ -28,15 +29,17 @@ export function AddToCollectionButton({
       variant={variant}
       size={size}
       disabled={pending}
-      onClick={() =>
+      onClick={(e) => {
+        const btn = e.currentTarget;
         start(async () => {
           const res = await quickAddOwned(cardId);
           if (res?.error) { toast.error(res.error); return; }
           toast.success("Added to your collection");
           playConfirm();
+          pixelBurstFrom(btn);
           router.refresh();
-        })
-      }
+        });
+      }}
     >
       <Plus size={size === "sm" ? 14 : 16} /> {label}
     </Button>
