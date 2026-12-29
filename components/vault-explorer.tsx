@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Search, Plus, Check } from "lucide-react";
+import { Search, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardThumb } from "@/components/card-thumb";
 import { WantHeart } from "@/components/want-heart";
@@ -12,9 +12,19 @@ import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/components/analytics";
 import { playConfirm } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
-import { vaultSearchParams, type VaultItem, type VaultParams, type SortKey, type Facet } from "@/lib/vault-filter";
+import { saveScroll, takeScroll } from "@/lib/scroll-memory";
+import { activeFilterChips, vaultSearchParams, type VaultItem, type VaultParams, type SortKey, type Facet } from "@/lib/vault-filter";
 
 export type VaultTile = VaultItem & { owned: boolean; forTrade: boolean; wanted: boolean };
+
+// Back/forward detection for scroll restore. A popstate means the next mount of this
+// list is a Back/Forward visit; any click means it is a fresh visit (start at the top).
+let arrivedByHistory = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => { arrivedByHistory = true; });
+  document.addEventListener("click", () => { arrivedByHistory = false; }, true);
+}
+const currentUrlKey = () => window.location.pathname + window.location.search;
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "year", label: "Year ↑" },
@@ -59,6 +69,16 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
     setSeenOwnedCount(ownedCount);
     setOwnedLocal(new Set());
   }
+
+  // Back from a card lands where the user left, not at the top of the grid.
+  useEffect(() => {
+    if (!arrivedByHistory) return;
+    arrivedByHistory = false;
+    const y = takeScroll(window.sessionStorage, currentUrlKey());
+    if (y == null) return;
+    const id = setTimeout(() => window.scrollTo(0, y), 60);
+    return () => clearTimeout(id);
+  }, []);
 
   const isOwned = (t: VaultTile) => t.owned || ownedLocal.has(t.id);
 
@@ -119,9 +139,8 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
 
   const selectCls =
     "h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
-  const hasFilters =
-    params.q !== "" || params.manufacturer !== "" || params.cardType !== "" || params.year !== "" ||
-    params.hasImage || params.ownership !== "all";
+  const chips = activeFilterChips(params);
+  const hasFilters = chips.length > 0;
 
   return (
     <div className="mt-6">
@@ -181,9 +200,18 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
           </div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {params.manufacturer && (
-            <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">{params.manufacturer}</span>
-          )}
+          {chips.map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => navigate(chip.clear)}
+              aria-label={`Remove filter: ${chip.label}`}
+              className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 py-1 pl-3 pr-2 text-xs font-medium text-accent transition-colors hover:bg-accent/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {chip.label}
+              <X size={12} aria-hidden="true" />
+            </button>
+          ))}
           {hasFilters && (
             <Link href={pathname} replace scroll={false} className="font-sans text-[9px] uppercase text-muted underline hover:text-foreground">Clear</Link>
           )}
@@ -195,7 +223,19 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
 
       {/* Results */}
       {total === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">No cards match your filters.</p>
+        <div className="py-12 text-center">
+          <p className="text-sm text-foreground">No cards match{hasFilters ? " these filters" : ""}.</p>
+          {chips.length > 0 && (
+            <p className="mx-auto mt-1 max-w-sm text-xs text-muted">
+              Try removing one: {chips.map((c) => c.label).join(" · ")}
+            </p>
+          )}
+          {hasFilters && (
+            <Link href={pathname} replace scroll={false} className="mt-4 inline-block rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted transition-colors hover:border-border hover:text-foreground">
+              Clear all filters
+            </Link>
+          )}
+        </div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
@@ -207,7 +247,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
                 // <button> — and would have nested the eBay <a> — inside an anchor.
                 // That's invalid and browsers mangle it.
                 <div key={c.id} className="group relative">
-                  <Link href={`/cards/${c.slug}`} className="block">
+                  <Link href={`/cards/${c.slug}`} className="block" onClick={() => saveScroll(window.sessionStorage, currentUrlKey(), window.scrollY)}>
                     <CardThumb
                       card={{
                         name: c.name ?? "",

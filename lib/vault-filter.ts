@@ -190,6 +190,31 @@ export function vaultCacheSegment(search: string): string | null {
 }
 
 export function vaultSegmentParams(segment: string): SearchParamsRecord {
-  const qs = segment === "all" ? "" : segment;
+  let qs = segment === "all" ? "" : segment;
+  // The segment is encodeURIComponent(query string), so it has no literal "=" or "&".
+  // For a rewritten request Next can hand the page the still-encoded segment
+  // ("year%3D1990"); parsed as-is that is one key with no value and every filter is
+  // silently dropped. A decoded segment always has an "=", so decode only when it
+  // doesn't.
+  if (qs && !qs.includes("=")) {
+    try { qs = decodeURIComponent(qs); } catch {}
+  }
   return Object.fromEntries(new URLSearchParams(qs));
+}
+
+export type FilterChip = { id: string; label: string; clear: Record<string, null> };
+
+/**
+ * One removable chip per active filter, in the order the controls appear. `clear`
+ * is the URL-param override that drops just that filter (sort is not a filter).
+ */
+export function activeFilterChips(p: VaultParams): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (p.q) chips.push({ id: "q", label: `“${p.q}”`, clear: { q: null } });
+  if (p.manufacturer) chips.push({ id: "manufacturer", label: p.manufacturer, clear: { manufacturer: null } });
+  if (p.cardType) chips.push({ id: "type", label: p.cardType, clear: { type: null } });
+  if (p.year) chips.push({ id: "year", label: p.year, clear: { year: null } });
+  if (p.ownership !== "all") chips.push({ id: "ownership", label: p.ownership === "owned" ? "Owned" : "Needed", clear: { ownership: null } });
+  if (p.hasImage) chips.push({ id: "img", label: "Has image", clear: { img: null } });
+  return chips;
 }
