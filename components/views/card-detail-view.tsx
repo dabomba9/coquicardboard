@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCardBySlugCached, getCardPricesCached, getPriceCheckCached, getMyWantCardIds, getPriceHistoryCached, getCardOwnerCount, getRelatedCardsCached, getRelatedVaultCards, getSameYearVaultCards, getMyHoldingsForCard } from "@/lib/queries";
+import { dedupeByImage } from "@/lib/dedupe-images";
 import { priceStats, recentChange, ageLabel } from "@/lib/card-stats";
 import { ebaySearchUrl, ebaySoldUrl, sportsCardsProUrl, outboundRel } from "@/lib/affiliate";
 import { isRealPriceSource } from "@/lib/prices";
@@ -73,7 +74,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
     user ? getMyWantCardIds() : Promise.resolve(new Set<string>()),
     getCardOwnerCount(card.id),
     isVault
-      ? getRelatedVaultCards({ id: card.id, name: card.name, year: card.year, catalog: card.catalog, manufacturer })
+      ? getRelatedVaultCards({ id: card.id, name: card.name, year: card.year, catalog: card.catalog, manufacturer, imageUrl: card.image_url })
       : (card.set_id ? getRelatedCardsCached(card.set_id, card.id) : Promise.resolve([])).then((related) => ({ related, setName: card.sets?.name ?? null, setCount: 0 })),
     user ? getMyHoldingsForCard(card.id) : Promise.resolve([]),
     getPriceCheckCached(card.id),
@@ -85,7 +86,11 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
   const { related, setName, setCount } = relatedInfo;
   // Same-year strip: skip this card and anything the set strip already shows.
   const shownIds = new Set([card.id, ...related.map((r) => r.id)]);
-  const sameYear = sameYearAll.filter((c) => !shownIds.has(c.id)).slice(0, 12);
+  // ...and skip pictures already on the page (the card itself or the set strip).
+  const sameYear = dedupeByImage(
+    sameYearAll.filter((c) => !shownIds.has(c.id)),
+    [card.image_url, ...related.map((r) => r.image_url)]
+  ).slice(0, 12);
   const vaultPath = isKobeVault ? "/kobe-vault" : isClementeVault ? "/clemente-vault" : isKillebrewVault ? "/killebrew-vault" : "/vault";
 
   const backImage = attr("backImage");

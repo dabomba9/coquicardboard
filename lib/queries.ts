@@ -4,6 +4,7 @@ import { groupVaultSets, type VaultSet } from "@/lib/vault-sets";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchVaultRows, readVaultSnapshot } from "@/lib/vault-snapshot";
+import { dedupeByImage } from "@/lib/dedupe-images";
 import type {
   CardWithSet, Holding, Tier, CardPrice, Profile, PublicCollection,
   HierarchyCard,} from "@/lib/types";
@@ -366,17 +367,18 @@ export const getSameYearVaultCards = unstable_cache(
  * in this card's set (for the "About this card" text).
  */
 export async function getRelatedVaultCards(
-  card: { id: string; name: string; year: number | null; catalog: string; manufacturer: string | null },
+  card: { id: string; name: string; year: number | null; catalog: string; manufacturer: string | null; imageUrl?: string | null },
   limit = 12
 ): Promise<{ related: CardWithSet[]; setName: string | null; setCount: number }> {
   const setName = vaultSetName(card.name);
   const setCards = setName ? await getVaultSetCards(card.catalog, setName) : [];
-  const related = setCards.filter((c) => c.id !== card.id).slice(0, limit);
+  // Variants often share one scan; show each picture once (and not the page's own picture).
+  const related = dedupeByImage(setCards.filter((c) => c.id !== card.id), [card.imageUrl]).slice(0, limit);
   if (related.length < limit && card.manufacturer) {
     const seen = new Set([card.id, ...related.map((c) => c.id)]);
     const more = (await getVaultManufacturerCards(card.catalog, card.manufacturer)).filter((c) => !seen.has(c.id));
     if (card.year != null) more.sort((a, b) => Math.abs((a.year ?? 9999) - card.year!) - Math.abs((b.year ?? 9999) - card.year!));
-    related.push(...more.slice(0, limit - related.length));
+    related.push(...dedupeByImage(more, [card.imageUrl, ...related.map((c) => c.image_url)]).slice(0, limit - related.length));
   }
   return { related, setName, setCount: setCards.length };
 }
