@@ -1,6 +1,16 @@
 {
   "crons": [
-    { "path": "/api/cron/refresh-prices", "schedule": "0 8 * * *" },
-    { "path": "/api/cron/publish-snapshots", "schedule": "30 9 * * *" }
+    {
+      "path": "/api/cron/refresh-prices",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/publish-snapshots",
+      "schedule": "30 9 * * *"
+    },
+    {
+      "path": "/api/cron/want-alerts",
+      "schedule": "0 10 * * *"
+    }
   ]
 }
