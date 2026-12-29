@@ -45,6 +45,7 @@ import { AddToCollectionButton } from "@/components/add-to-collection-button";
 import { ShareButton } from "@/components/share-button";
 import { EbayLink } from "@/components/ebay-link";
 import { StickyActionBar } from "@/components/sticky-action-bar";
+import { CompareButton, CompareTray } from "@/components/compare";
 import { PriceChart } from "@/components/price-chart";
 import { RefreshPriceButton } from "@/components/refresh-price-button";
 import { Badge, Button, Panel } from "@/components/ui/primitives";
@@ -253,6 +254,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
                 <ShareButton title={card.name} />
               </>
             )}
+            <CompareButton slug={card.slug} name={card.name} />
           </div>
 
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
@@ -411,6 +413,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
         </section>
       )}
       {/* Phone: keep the main actions reachable once the inline ones scroll away. */}
+      <CompareTray abovePhoneBar />
       <StickyActionBar targetId="card-actions">
         {user ? (
           owned ? (

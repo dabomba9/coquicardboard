@@ -62,8 +62,29 @@ export function CompareToggle({ slug, name, className }: { slug: string; name: s
   );
 }
 
-/** Floating bar that appears once at least one card is picked. */
-export function CompareTray() {
+/** Labelled button for a card's own page (the tile toggle is icon-only). */
+export function CompareButton({ slug, name }: { slug: string; name: string }) {
+  const { list, toggle } = useCompareList();
+  const on = list.includes(slug);
+  return (
+    <button
+      type="button"
+      onClick={() => toggle(slug)}
+      aria-pressed={on}
+      aria-label={on ? `Remove ${name} from compare` : `Compare ${name}`}
+      className={cn(
+        "inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        on ? "border-accent bg-accent/15 text-accent" : "border-border/60 hover:border-border"
+      )}
+    >
+      {on ? <Check size={15} aria-hidden="true" /> : <Columns2 size={15} aria-hidden="true" />}
+      {on ? "In compare" : "Compare"}
+    </button>
+  );
+}
+
+/** Floating bar that appears once at least one card is picked. `abovePhoneBar` leaves room for the card page's sticky action bar. */
+export function CompareTray({ abovePhoneBar = false }: { abovePhoneBar?: boolean }) {
   const { list, clear } = useCompareList();
   const [offset, setOffset] = useState(0);
 
@@ -85,7 +106,7 @@ export function CompareTray() {
       role="region"
       aria-label="Compare cards"
       style={{ bottom: offset + 12 }}
-      className="fixed inset-x-0 z-20 flex justify-center px-3 pointer-events-none"
+      className={cn("fixed inset-x-0 z-20 flex justify-center px-3 pointer-events-none", abovePhoneBar && "-translate-y-14 lg:translate-y-0")}
     >
       <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-border/50 bg-card/95 py-2 pl-4 pr-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl">
         <span className="text-sm" role="status" aria-live="polite">
