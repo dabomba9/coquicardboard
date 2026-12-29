@@ -331,7 +331,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
                         sets: c.manufacturer ? { name: c.manufacturer } : null,
                       }}
                       placeholderArt={placeholderArt}
-                      priority={i < 4}
+                      priority={i < 2}
                       className="transition-transform group-hover:-translate-y-1"
                     />
                   </Link>

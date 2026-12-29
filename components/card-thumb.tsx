@@ -42,8 +42,9 @@ export function CardThumb({
   card: ThumbCard;
   className?: string;
   placeholderArt?: string | null;
-  // Set on the first tile of a grid only: Next flags the leading card image as the
-  // LCP element and warns when it loads lazily.
+  // Set on the first tile(s) of a grid only: the leading card image is the LCP element, so it
+  // loads eagerly with fetchpriority=high (Lighthouse asks for the hint on the request itself;
+  // a bare <link rel=preload> doesn't carry it).
   priority?: boolean;
   // Resize the remote card image through Next's optimizer. Opt-in per page: the
   // homepage's few dozen thumbs were 350–750KB eBay photos shown ~90px wide, but
@@ -91,7 +92,8 @@ export function CardThumb({
             sizes="(max-width: 768px) 25vw, 12vw"
             className="object-cover transition-transform duration-300 group-hover:scale-[1.05]"
             unoptimized={!optimize}
-            preload={priority}
+            fetchPriority={priority ? "high" : undefined}
+            loading={priority ? "eager" : undefined}
             onLoad={() => setLoaded(true)}
             onError={() => (thumb ? setThumbFailed(true) : setFailed(true))}
           />
@@ -113,7 +115,8 @@ export function CardThumb({
                 sizes="(max-width: 768px) 25vw, 12vw"
                 className="pointer-events-none object-contain object-center p-4 opacity-80"
                 aria-hidden="true"
-                preload={priority}
+                fetchPriority={priority ? "high" : undefined}
+                loading={priority ? "eager" : undefined}
               />
               {/* scrim so the card name stays readable over the art */}
               <span
