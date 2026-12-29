@@ -85,12 +85,15 @@ export default async function CollectionPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-display text-lg uppercase tracking-tight">My Collection</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="font-display text-lg uppercase tracking-tight">My Collection</h1>
+        <Link href="/collection/import" className="text-sm text-accent hover:underline">Import or export (CSV)</Link>
+      </div>
 
       {totalOwned === 0 ? (
         <EmptyState
           title="Your collection is empty"
-          body="Add the cards you own to track tier completion, follow market value, and log grades. Start from either catalog."
+          body="Add the cards you own to track tier completion, follow market value, and log grades. Start from either catalog, or import a spreadsheet you already keep."
         />
       ) : (
         <>
