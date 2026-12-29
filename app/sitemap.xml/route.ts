@@ -3,6 +3,7 @@ import { CATALOGS } from "@/lib/catalogs";
 import { isSetPageWorthy } from "@/lib/vault-sets";
 import { GUIDES } from "@/data/guides";
 import { hasSpanishGuide, spanishGuides } from "@/lib/i18n";
+import { GLOSSARY } from "@/data/glossary";
 
 /**
  * The sitemap, as a route handler rather than app/sitemap.ts.
@@ -98,6 +99,8 @@ export async function GET() {
     { url: `${base}/guides`, changeFrequency: "monthly", priority: 0.5, alternates: pair("/guides", "/es/guides") },
     { url: `${base}/es/guides`, changeFrequency: "monthly", priority: 0.4, alternates: pair("/guides", "/es/guides") },
     { url: `${base}/sets`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/glossary`, changeFrequency: "monthly", priority: 0.6 },
+    ...GLOSSARY.map((t): Entry => ({ url: `${base}/glossary/${t.slug}`, changeFrequency: "yearly", priority: 0.5 })),
     { url: `${base}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];

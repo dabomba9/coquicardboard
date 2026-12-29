@@ -191,3 +191,48 @@ const shell: React.CSSProperties = {
     "linear-gradient(rgba(95,211,95,0.06) 2px, transparent 2px), linear-gradient(90deg, rgba(95,211,95,0.06) 2px, transparent 2px)",
   backgroundSize: "32px 32px",
 };
+
+/**
+ * The small embeddable progress badge (480×96): glyph and wordmark, "owned / total" for one catalog and a
+ * segmented bar. With no data it's the plain brand badge, so a pasted badge never shows a broken image.
+ */
+export const BADGE_SIZE = { width: 480, height: 96 };
+
+export function badgeImage(b: { label: string; owned: number; total: number; pct: number } | null) {
+  const SEG = 20;
+  const filled = b ? Math.round((b.pct / 100) * SEG) : 0;
+  return new ImageResponse(
+    (
+      <div style={{ display: "flex", width: "100%", height: "100%", background: "#0b1712", color: "#e8f2ea", border: `3px solid ${ACCENT}`, padding: "10px 16px", alignItems: "center", gap: 14, fontFamily: "sans-serif" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Satori; see above */}
+        <img src={glyphSvg(3)} width={GLYPH_W * 3} height={GLYPH_H * 3} alt="" />
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+            <div style={{ display: "flex", gap: 6, fontSize: 15, fontWeight: 700, letterSpacing: 1 }}>
+              <span style={{ color: ACCENT }}>COQUI</span>
+              <span>CARDBOARD</span>
+            </div>
+            <div style={{ fontSize: 13, color: "#8ba596" }}>coquicardboard.com</div>
+          </div>
+          {b ? (
+            <div style={{ display: "flex", flexDirection: "column", width: 357 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 4 }}>
+                <span style={{ fontSize: 28, fontWeight: 800, color: ACCENT }}>{b.owned.toLocaleString("en-US")}</span>
+                <span style={{ fontSize: 18, color: "#8ba596" }}>/ {b.total.toLocaleString("en-US")}</span>
+                <span style={{ fontSize: 16, marginLeft: 4 }}>{truncate(b.label, 26)}</span>
+              </div>
+              <div style={{ display: "flex", marginTop: 6 }}>
+                {Array.from({ length: SEG }, (_, i) => (
+                  <div key={i} style={{ display: "flex", width: 15, height: 10, marginRight: i < SEG - 1 ? 3 : 0, background: i < filled ? ACCENT : "#4a6b58" }} />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: "flex", marginTop: 8, fontSize: 20, fontWeight: 700 }}>Track your card collection</div>
+          )}
+        </div>
+      </div>
+    ),
+    { ...BADGE_SIZE }
+  );
+}

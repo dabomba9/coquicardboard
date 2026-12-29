@@ -142,3 +142,26 @@ export function faqJsonLd(items: { q: string; a: string }[]): JsonLdObject {
     })),
   };
 }
+
+/** A defined term on its own page, belonging to the glossary's term set. */
+export function definedTermJsonLd(p: { name: string; description: string; path: string }): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name: p.name,
+    description: p.description,
+    url: `${BASE}${p.path}`,
+    inDefinedTermSet: `${BASE}/glossary`,
+  };
+}
+
+export function definedTermSetJsonLd(p: { name: string; description: string; terms: { name: string; path: string }[] }): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTermSet",
+    name: p.name,
+    description: p.description,
+    url: `${BASE}/glossary`,
+    hasDefinedTerm: p.terms.map((t) => ({ "@type": "DefinedTerm", name: t.name, url: `${BASE}${t.path}` })),
+  };
+}

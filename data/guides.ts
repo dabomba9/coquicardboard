@@ -174,6 +174,7 @@ export const GUIDES: Guide[] = [
       { href: "/mj-hierarchy", label: "Browse the full Michael Jordan hierarchy (378 cards)" },
       { href: "/guides/every-tier-1-jordan-card", label: "Every Tier 1 Jordan card" },
       { href: "/guides/raw-vs-graded", label: "Raw vs graded: how to record your copies" },
+      { href: "/glossary/card-hierarchy", label: "Glossary: what is a card hierarchy?" },
       { href: "/sets", label: "Set checklists" },
     ],
   },

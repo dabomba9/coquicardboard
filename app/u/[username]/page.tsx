@@ -5,6 +5,8 @@ import { getPublicCollection } from "@/lib/queries";
 import { catalogLabel, catalogMeta, catalogOrder } from "@/lib/catalogs";
 import { Badge, Panel } from "@/components/ui/primitives";
 import { cn, gradeLabel, TIER_COLORS } from "@/lib/utils";
+import { BadgeEmbed } from "@/components/badge-embed";
+import { pickBadgeCatalog } from "@/lib/badge";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +78,15 @@ export default async function PublicProfilePage({
       return acc;
     }, {})
   ).sort(([a], [b]) => catalogOrder(a) - catalogOrder(b));
+
+  // Badge catalogs, most-owned first (the badge route picks the same one by default).
+  const badgeSource = catalogs.length ? catalogs : [{ catalog: "mj-hierarchy", owned_cards: totalOwned, total_cards: totalCards }];
+  const badgeOptions = badgeSource
+    .map((c) => pickBadgeCatalog([c], c.catalog))
+    .filter((b): b is NonNullable<typeof b> => b !== null)
+    .sort((a, b) => b.owned - a.owned || a.catalog.localeCompare(b.catalog))
+    .map((b) => ({ catalog: b.catalog, label: catalogLabel(b.catalog), owned: b.owned, total: b.total }));
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://coquicardboard.com";
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
@@ -165,6 +176,8 @@ export default async function PublicProfilePage({
           ))}
         </section>
       )}
+
+      {badgeOptions.length > 0 && <BadgeEmbed site={site} username={profile.username} options={badgeOptions} />}
     </div>
   );
 }

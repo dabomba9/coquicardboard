@@ -11,6 +11,8 @@ describe("anon routes", () => {
     expect(anonRewritePath("/sets/mj-vault/1986-fleer", false)).toBe("/anon/v1/sets/mj-vault/1986-fleer");
     expect(anonRewritePath("/sets/", false)).toBe("/anon/v1/sets");
     expect(anonRewritePath("/es", false)).toBe("/anon/v1/es");
+    expect(anonRewritePath("/glossary", false)).toBe("/anon/v1/glossary");
+    expect(anonRewritePath("/glossary/refractor", true)).toBe("/anon/v1/glossary/refractor");
     expect(anonRewritePath("/es/guides/raw-vs-graded", false)).toBe("/anon/v1/es/guides/raw-vs-graded");
   });
 
