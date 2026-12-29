@@ -7,6 +7,7 @@ import { holdingValue } from "@/lib/analytics";
 import { legendArtForCatalog } from "@/lib/legends";
 import { catalogLabel } from "@/lib/catalogs";
 import { PortfolioChart } from "@/components/portfolio-chart";
+import { portfolioChange, chartDateLabel, spansYears } from "@/lib/portfolio";
 import { CompletionRing } from "@/components/completion-ring";
 import { CollectionGrid } from "@/components/collection-grid";
 import { CardThumb } from "@/components/card-thumb";
@@ -22,7 +23,8 @@ export default async function CollectionPage() {
   ]);
   const priceMap = await getPriceMap([...new Set(holdings.map((h) => h.card_id))]);
   const summary = computeTierSummary(tiers, holdings, cardIndex, priceMap);
-  const portfolio = await getPortfolioSeries(holdings);
+  const { series: portfolio, covered, total: pricedTotal } = await getPortfolioSeries(holdings);
+  const change = portfolioChange(portfolio);
 
   const ownedCardIds = new Set(holdings.map((h) => h.card_id));
   const copiesByCard = new Map<string, number>();
@@ -118,8 +120,19 @@ export default async function CollectionPage() {
 
           {portfolio.length > 0 && (
             <Panel className="mt-4 p-4">
-              <div className="mb-2 text-xs text-muted">Estimated value over time (current holdings)</div>
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div className="text-xs text-muted">Estimated value over time (current holdings)</div>
+                {change && (
+                  <div className={cn("font-data text-base", change.delta >= 0 ? "text-accent" : "text-red-500")}>
+                    {change.delta >= 0 ? "▲ +" : "▼ −"}{formatUsd(Math.abs(change.delta))} ({change.pct >= 0 ? "+" : "−"}{Math.abs(change.pct * 100).toFixed(1)}%)
+                    <span className="ml-1.5 text-xs text-muted">since {chartDateLabel(change.since, spansYears([change.since, portfolio[portfolio.length - 1].date]))}</span>
+                  </div>
+                )}
+              </div>
               <PortfolioChart points={portfolio} />
+              <p className="mt-2 text-[11px] text-muted">
+                Based on eBay price history for {covered} of {pricedTotal} cards you own; cards without history aren&apos;t in the line. Prices update as cards are re-checked, so this moves slowly.
+              </p>
             </Panel>
           )}
         </>

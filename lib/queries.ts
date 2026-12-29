@@ -8,7 +8,7 @@ import { dedupeByImage } from "@/lib/dedupe-images";
 import type {
   CardWithSet, Holding, Tier, CardPrice, Profile, PublicCollection,
   HierarchyCard,} from "@/lib/types";
-import { valuePortfolioSeries, type PriceHistoryRow } from "@/lib/portfolio";
+import { historyCoverage, valuePortfolioSeries, type PriceHistoryRow } from "@/lib/portfolio";
 
 // ---- Cached catalog reads (global, non-user) ----
 // These read world-readable catalog/price rows with the cookieless admin client
@@ -447,18 +447,20 @@ export async function getPriceHistory(cardId: string): Promise<PriceSeries[]> {
     .sort((a, b) => order(a.grade_key) - order(b.grade_key));
 }
 
-// Portfolio value over time: value the user's CURRENT holdings at each historical
-// month. Thin DB wrapper around the pure `valuePortfolioSeries` (lib/portfolio.ts).
-export async function getPortfolioSeries(holdings: Holding[]): Promise<{ date: string; value: number }[]> {
+// Portfolio value over time: value the user's CURRENT holdings at each historical date.
+// Thin DB wrapper around the pure `valuePortfolioSeries` (lib/portfolio.ts). Also reports how
+// many of the owned cards have any price history, since the chart can only cover those.
+export async function getPortfolioSeries(holdings: Holding[]): Promise<{ series: { date: string; value: number }[]; covered: number; total: number }> {
   const cardIds = [...new Set(holdings.map((h) => h.card_id))];
-  if (cardIds.length === 0) return [];
+  if (cardIds.length === 0) return { series: [], covered: 0, total: 0 };
   const supabase = await createClient();
   const { data } = await supabase
     .from("price_history")
     .select("card_id, grade_key, value_cents, recorded_on")
     .in("card_id", cardIds)
     .like("source", "ebay%");
-  return valuePortfolioSeries(holdings, (data as PriceHistoryRow[]) ?? []);
+  const rows = (data as PriceHistoryRow[]) ?? [];
+  return { series: valuePortfolioSeries(holdings, rows), ...historyCoverage(cardIds, rows) };
 }
 
 // Distinct number of collectors who own this card. Uses the server-only

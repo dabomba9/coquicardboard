@@ -4,15 +4,14 @@ import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
 import { formatUsd } from "@/lib/utils";
+import { chartDateLabel, spansYears } from "@/lib/portfolio";
 
-function fmtMonth(d: string) {
-  const [y, m] = d.split("-");
-  return `${["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m]} '${y.slice(2)}`;
-}
 
 export function PortfolioChart({ points }: { points: { date: string; value: number }[] }) {
   if (points.length === 0) return null;
-  const data = points.map((p) => ({ date: fmtMonth(p.date), value: p.value / 100 }));
+  // Dates are irregular (each card is re-priced on its own schedule), so label by day.
+  const years = spansYears(points.map((p) => p.date));
+  const data = points.map((p) => ({ date: chartDateLabel(p.date, years), value: p.value / 100 }));
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
