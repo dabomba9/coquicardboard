@@ -333,7 +333,7 @@ export function NavBar({
       )}
 
       {/* Mobile bottom nav (glassy) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border/40 bg-background/80 backdrop-blur-xl lg:hidden">
+      <div id="mobile-bottom-nav" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border/40 bg-background/80 backdrop-blur-xl lg:hidden">
         {[
           { href: "/mj-hierarchy", label: "Cards", Icon: Layers, show: true },
           { href: "/vault", label: "Vault", Icon: Library, show: true },

@@ -44,6 +44,7 @@ import { WantButton } from "@/components/want-button";
 import { AddToCollectionButton } from "@/components/add-to-collection-button";
 import { ShareButton } from "@/components/share-button";
 import { EbayLink } from "@/components/ebay-link";
+import { StickyActionBar } from "@/components/sticky-action-bar";
 import { PriceChart } from "@/components/price-chart";
 import { RefreshPriceButton } from "@/components/refresh-price-button";
 import { Badge, Button, Panel } from "@/components/ui/primitives";
@@ -223,7 +224,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
           )}
 
           {/* Actions */}
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div id="card-actions" className="mt-5 flex flex-wrap gap-3">
             {user ? (
               owned ? (
                 <>
@@ -370,6 +371,33 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
           </div>
         </section>
       )}
+      {/* Phone: keep the main actions reachable once the inline ones scroll away. */}
+      <StickyActionBar targetId="card-actions">
+        {user ? (
+          owned ? (
+            <>
+              <Link href={`/collection/${card.slug}`}><Button size="sm">Manage</Button></Link>
+              <AddToCollectionButton cardId={card.id} label="Add another" variant="secondary" size="sm" />
+            </>
+          ) : (
+            <AddToCollectionButton cardId={card.id} label="Add" size="sm" />
+          )
+        ) : (
+          <Link href="/login"><Button size="sm">Sign in to add</Button></Link>
+        )}
+        {user && <WantButton cardId={card.id} wanted={wantIds.has(card.id)} compact />}
+        <EbayLink
+          href={ebayUrl}
+          rel={outboundRel}
+          cardSlug={card.slug}
+          linkKind="find"
+          className="ml-auto inline-flex h-8 items-center whitespace-nowrap rounded-full border border-border/60 bg-foreground/[0.03] px-3.5 text-xs font-medium hover:border-border"
+        >
+          eBay ↗
+        </EbayLink>
+      </StickyActionBar>
+      {/* Room so the bar never covers the last lines of the page. */}
+      <div className="h-14 lg:hidden" aria-hidden="true" />
     </div>
   );
 }

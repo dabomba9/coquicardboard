@@ -14,16 +14,19 @@ export function AddToCollectionButton({
   cardId,
   label = "Add to collection",
   variant = "primary",
+  size = "md",
 }: {
   cardId: string;
   label?: string;
   variant?: "primary" | "secondary";
+  size?: "sm" | "md";
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <Button
       variant={variant}
+      size={size}
       disabled={pending}
       onClick={() =>
         start(async () => {
@@ -35,7 +38,7 @@ export function AddToCollectionButton({
         })
       }
     >
-      <Plus size={16} /> {label}
+      <Plus size={size === "sm" ? 14 : 16} /> {label}
     </Button>
   );
 }
