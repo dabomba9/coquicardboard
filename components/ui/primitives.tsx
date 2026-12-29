@@ -12,9 +12,9 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "rounded-full bg-accent text-black hover:brightness-110 disabled:opacity-50",
+      "pixel-btn pixel-btn--primary bg-accent text-black hover:brightness-110 disabled:opacity-50",
     secondary:
-      "rounded-full border border-border/60 bg-foreground/[0.03] text-foreground hover:border-border hover:bg-foreground/[0.06]",
+      "pixel-btn pixel-btn--secondary border border-border/60 bg-foreground/[0.03] text-foreground hover:border-border hover:bg-foreground/[0.06]",
     ghost:
       "rounded-full text-muted hover:text-foreground hover:bg-foreground/10",
     danger:

@@ -73,7 +73,7 @@ export function CompareButton({ slug, name }: { slug: string; name: string }) {
       aria-pressed={on}
       aria-label={on ? `Remove ${name} from compare` : `Compare ${name}`}
       className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "pixel-btn pixel-btn--secondary inline-flex h-10 items-center gap-2 border px-4 text-sm font-medium transition-colors",
         on ? "border-accent bg-accent/15 text-accent" : "border-border/60 hover:border-border"
       )}
     >
@@ -108,13 +108,13 @@ export function CompareTray({ abovePhoneBar = false }: { abovePhoneBar?: boolean
       style={{ bottom: offset + 12 }}
       className={cn("fixed inset-x-0 z-20 flex justify-center px-3 pointer-events-none", abovePhoneBar && "-translate-y-14 lg:translate-y-0")}
     >
-      <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-border/50 bg-card/95 py-2 pl-4 pr-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+      <div className="pointer-events-auto pixel-panel flex items-center gap-3 rounded-lg bg-card py-2 pl-4 pr-2">
         <span className="text-sm" role="status" aria-live="polite">
           <span className="font-data text-base text-accent">{list.length}</span>
           <span className="text-muted"> / {MAX_COMPARE} to compare</span>
         </span>
         {ready ? (
-          <Link href={compareHref(list)} className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-black hover:brightness-110">Compare</Link>
+          <Link href={compareHref(list)} className="pixel-btn pixel-btn--primary bg-accent px-4 py-1.5 text-sm font-semibold text-black hover:brightness-110">Compare</Link>
         ) : (
           <span className="text-xs text-muted">Pick one more</span>
         )}

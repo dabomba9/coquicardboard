@@ -284,15 +284,16 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
       {/* Results */}
       {total === 0 ? (
         <div className="py-12 text-center">
-          <p className="text-sm text-foreground">No cards match{hasFilters ? " these filters" : ""}.</p>
+          <p className="font-display text-xl uppercase text-accent">No cards found</p>
+          <p className="mt-1 text-sm text-foreground">Nothing matches{hasFilters ? " these filters" : ""}.</p>
           {chips.length > 0 && (
             <p className="mx-auto mt-1 max-w-sm text-xs text-muted">
               Try removing one: {chips.map((c) => c.label).join(" · ")}
             </p>
           )}
           {hasFilters && (
-            <Link href={pathname} replace scroll={false} className="mt-4 inline-block rounded-full border border-border/60 px-4 py-1.5 text-sm text-muted transition-colors hover:border-border hover:text-foreground">
-              Clear all filters
+            <Link href={pathname} replace scroll={false} className="pixel-btn pixel-btn--secondary mt-5 inline-block px-4 py-1.5 text-sm text-foreground transition-colors hover:border-accent hover:text-accent">
+              <span className="blink-cursor">Continue? ▶ Clear all filters</span>
             </Link>
           )}
         </div>
