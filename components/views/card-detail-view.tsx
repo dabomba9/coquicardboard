@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCardBySlugCached, getCardPricesCached, getPriceCheckCached, getMyWantCardIds, getPriceHistoryCached, getCardOwnerCount, getRelatedCardsCached, getRelatedVaultCards, getMyHoldingsForCard } from "@/lib/queries";
-import { priceStats } from "@/lib/card-stats";
+import { priceStats, recentChange, ageLabel } from "@/lib/card-stats";
 import { ebaySearchUrl, ebaySoldUrl, sportsCardsProUrl, outboundRel } from "@/lib/affiliate";
 import { isRealPriceSource } from "@/lib/prices";
 import { aboutCard, cardSearchQuery, formatCardNumber, printRunFromName } from "@/lib/card-about";
@@ -112,6 +112,8 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
   const headline = sortedPrices[0] ?? null;
   const otherPrices = sortedPrices.slice(1);
   const stats = headline ? priceStats(history, headline.grade_key) : null;
+  const trend = headline ? recentChange(history, headline.grade_key) : null;
+  const checked = ageLabel(headline?.as_of);
   const priceLabel = (p: CardPrice) => {
     const asOf = p.as_of ? new Date(p.as_of).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : null;
     if (p.source === "ebay (sold)") return `eBay sold${asOf ? ` · ${asOf}` : ""}`;
@@ -307,6 +309,23 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
                 ) : null}
               </div>
             </div>
+            {(trend || checked) && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                {trend && (
+                  <span
+                    className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium", trend.pct > 0 ? "border-accent/40 bg-accent/10 text-accent" : trend.pct < 0 ? "border-red-500/40 bg-red-500/10 text-red-500" : "border-border/60 text-muted")}
+                    title={`${formatUsd(headline!.median_cents)} now vs. the ${trend.fromDate} price`}
+                  >
+                    {trend.pct > 0 ? "▲" : trend.pct < 0 ? "▼" : "●"} {trend.pct > 0 ? "+" : ""}{trend.pct}% · {trend.days >= 85 ? "90 days" : `${trend.days} days`}
+                  </span>
+                )}
+                {checked && (
+                  <span className={checked.stale ? "text-amber-500" : "text-muted"}>
+                    Price checked {checked.text}{checked.stale ? " — may be out of date" : ""}
+                  </span>
+                )}
+              </p>
+            )}
             {otherPrices.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {otherPrices.map((p) => (
@@ -330,7 +349,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
                 </div>
                 {stats.changePct != null && (
                   <div>
-                    <div className="text-[10px] uppercase tracking-wide text-muted">Change</div>
+                    <div className="text-[10px] uppercase tracking-wide text-muted">Since first record</div>
                     <div className={cn("font-num", stats.changePct >= 0 ? "text-accent" : "text-red-500")}>
                       {stats.changePct >= 0 ? "+" : ""}{stats.changePct}%
                     </div>
