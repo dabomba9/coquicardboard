@@ -98,19 +98,36 @@ export async function deleteHolding(holdingId: string, cardSlug: string) {
 
 // Quick-add a plain raw copy of a card from the grid (no form). Idempotent-ish:
 // if the user already owns ≥1 copy, it's a no-op success.
-export async function quickAddOwned(cardId: string): Promise<ActionState> {
+export async function quickAddOwned(cardId: string): Promise<(NonNullable<ActionState> & { holdingId?: string }) | { error: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not signed in." };
 
   const { data: existing } = await supabase
     .from("holdings").select("id").eq("card_id", cardId).limit(1);
+  let holdingId: string | undefined;
   if (!existing || existing.length === 0) {
-    const { error } = await supabase
+    const { data: inserted, error } = await supabase
       .from("holdings")
-      .insert({ user_id: user.id, card_id: cardId, condition_type: "raw", quantity: 1 });
+      .insert({ user_id: user.id, card_id: cardId, condition_type: "raw", quantity: 1 })
+      .select("id")
+      .single();
     if (error) return { error: error.message };
+    holdingId = inserted?.id;
   }
+  revalidatePath("/hierarchy");
+  revalidatePath("/collection");
+  // holdingId is returned only when this call created the row, so the grid's
+  // "Undo" can never delete a holding the user had already filled in.
+  return { ok: true, holdingId };
+}
+
+// Undo for quickAddOwned: removes exactly the row that call created. RLS scopes
+// the delete to the caller's own holdings.
+export async function undoQuickAdd(holdingId: string): Promise<{ error?: string; ok?: boolean }> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("holdings").delete().eq("id", holdingId);
+  if (error) return { error: error.message };
   revalidatePath("/hierarchy");
   revalidatePath("/collection");
   return { ok: true };

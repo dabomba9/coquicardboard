@@ -7,7 +7,7 @@ import { Search, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import { CardThumb } from "@/components/card-thumb";
 import { WantHeart } from "@/components/want-heart";
-import { quickAddOwned } from "@/lib/actions/holdings";
+import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/components/analytics";
 import { playConfirm } from "@/lib/sfx";
@@ -52,6 +52,13 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
   const [text, setText] = useState(params.q);
   const [ownedLocal, setOwnedLocal] = useState<Set<string>>(new Set());
   const [, startAdd] = useTransition();
+  // Once the server hands us a fresh owned count (after a navigation/refresh) it
+  // already includes our optimistic adds, so drop them instead of double counting.
+  const [seenOwnedCount, setSeenOwnedCount] = useState(ownedCount);
+  if (seenOwnedCount !== ownedCount) {
+    setSeenOwnedCount(ownedCount);
+    setOwnedLocal(new Set());
+  }
 
   const isOwned = (t: VaultTile) => t.owned || ownedLocal.has(t.id);
 
@@ -95,8 +102,18 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
       const res = await quickAddOwned(t.id);
       if (res?.error) { toast.error(res.error); return; }
       setOwnedLocal((prev) => new Set(prev).add(t.id));
-      toast.success("Added to your collection");
       playConfirm();
+      const holdingId = "holdingId" in res ? res.holdingId : undefined;
+      toast.success("Added to your collection", holdingId ? {
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            const undone = await undoQuickAdd(holdingId);
+            if (undone.error) { toast.error(undone.error); return; }
+            setOwnedLocal((prev) => { const next = new Set(prev); next.delete(t.id); return next; });
+          },
+        },
+      } : undefined);
     });
   }
 
@@ -171,7 +188,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
             <Link href={pathname} replace scroll={false} className="font-sans text-[9px] uppercase text-muted underline hover:text-foreground">Clear</Link>
           )}
           <span className="ml-auto font-data text-sm text-muted">
-            {total.toLocaleString()} cards{signedIn ? ` · ${ownedCount.toLocaleString()} owned` : ""}
+            {total.toLocaleString()} cards{signedIn ? ` · ${(ownedCount + ownedLocal.size).toLocaleString()} owned` : ""}
           </span>
         </div>
       </div>
