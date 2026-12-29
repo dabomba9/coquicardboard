@@ -129,3 +129,16 @@ export function articleJsonLd(p: { title: string; description: string; slug: str
     author: { "@type": "Organization", name: "Coqui Cardboard" },
   };
 }
+
+/** FAQPage markup for a visible question-and-answer block (the same text must be on the page). */
+export function faqJsonLd(items: { q: string; a: string }[]): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    })),
+  };
+}

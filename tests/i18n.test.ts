@@ -29,7 +29,7 @@ describe("Spanish guides", () => {
     for (const g of spanishGuides()) {
       expect(g.title.length).toBeGreaterThan(10);
       expect(g.excerpt.length).toBeGreaterThan(10);
-      expect(g.body.every((p) => p.trim().length > 40)).toBe(true);
+      expect(g.body.every((p) => p.trim().length > (p.startsWith("## ") ? 8 : 40))).toBe(true);
     }
   });
 

@@ -4,7 +4,10 @@ export type Guide = {
   title: string;
   excerpt: string;
   date: string; // ISO
-  body: string[]; // paragraphs
+  // Paragraphs. A line starting with "## " is a sub-heading (rendered as an h2).
+  body: string[];
+  // Optional "keep reading" links shown after the text (internal paths only).
+  related?: { href: string; label: string }[];
   // Optional live card block, resolved from the catalog at request time rather than
   // frozen into the prose — so a guide about a tier can't drift out of date as cards
   // are added or re-imaged, and every entry becomes a real link into a card page.
@@ -148,10 +151,30 @@ export const GUIDES: Guide[] = [
       "What the four tiers mean, why a 378-card map helps, and how to use it to build a focused collection.",
     date: "2026-06-02",
     body: [
-      "The Michael Jordan card universe is enormous and, for newcomers, bewildering. The hierarchy organizes ~378 of the most important MJ cards into four tiers — from the untouchable grails down to the foundational base — so you can see how everything fits together.",
-      "Tier 1 (The Pinnacle) holds the rarest, most iconic cards: low-numbered parallels, 1/1-adjacent inserts, and the cards that define the hobby. Tier 2 covers high-end staples — tough inserts, premium parallels, and key autos. Tier 3 is collector favorites: recognizable, attainable, beloved. Tier 4 is the broad base of inserts, parallels, and base cards that anchor any collection.",
-      "Using the tracker, mark each copy you own with its grade and condition, follow estimated and live (eBay asking) market value, and watch your completion climb tier by tier. Set a want list with target prices and you'll see when a card you're chasing is listed at or below your number.",
-      "Tiering is editorial, not gospel — it's a map for prioritizing. Credit for the original Michael Jordan Hierarchy concept goes to Cajun Cardboard; this tracker is an independent tool for working through it.",
+      "The Michael Jordan card universe is enormous and, for newcomers, bewildering. The hierarchy organizes 378 of the most important MJ cards into four tiers — from the untouchable grails down to the foundational base — so you can see how everything fits together.",
+      "## What is the Michael Jordan hierarchy?",
+      "It is a ranked map, not a price guide. Instead of treating every Jordan card as equal, it sorts the cards that matter into tiers by rarity and importance, so a collector can answer two questions quickly: which cards define the hobby, and which should I go after first? The original concept comes from Cajun Cardboard; this tracker is an independent tool for working through it.",
+      "## The four tiers at a glance",
+      "Tier 1 (The Pinnacle) has 27 cards, Tier 2 (Elite) has 54, Tier 3 (Core) has 81 and Tier 4 (Foundation) has 216 — 378 in all. The pyramid is deliberate: the higher the tier, the fewer the cards and the harder each one is to find.",
+      "## Tier 1: The Pinnacle (27 cards)",
+      "The rarest, most iconic cards: low-numbered parallels, 1/1-adjacent inserts and the cards that define the hobby. Most collectors will chase a handful of these for years. You can browse the full list in our guide to every Tier 1 Jordan card.",
+      "## Tier 2: Elite (54 cards)",
+      "High-end staples: tough inserts, premium parallels and key autographs. These are within reach of a serious collector with patience and a budget.",
+      "## Tier 3: Core (81 cards)",
+      "Collector favorites — recognizable, attainable and well loved. This is where many collections get their personality.",
+      "## Tier 4: Foundation (216 cards)",
+      "The broad base of inserts, parallels and base cards that anchor any collection. It is the biggest tier and the easiest place to start, and finishing it is a real achievement.",
+      "## How to use the hierarchy to build a collection",
+      "Pick the tier that matches your budget, then work through it. Mark each copy you own with its grade and condition, follow estimated and live (eBay asking) market value, and watch your completion climb tier by tier. Set a want list with target prices and you'll see when a card you're chasing is listed at or below your number.",
+      "## How this tracker differs from the original hierarchy",
+      "The original hierarchy is the idea: which cards matter and in what order. Coqui Cardboard adds the tools around it — per-copy tracking with grades, live eBay pricing, price history, want lists with target prices, set checklists with progress, and shareable collection profiles. Every card in the hierarchy has its own page.",
+      "Tiering is editorial, not gospel — it's a map for prioritizing. Credit for the original Michael Jordan Hierarchy concept goes to Cajun Cardboard.",
+    ],
+    related: [
+      { href: "/mj-hierarchy", label: "Browse the full Michael Jordan hierarchy (378 cards)" },
+      { href: "/guides/every-tier-1-jordan-card", label: "Every Tier 1 Jordan card" },
+      { href: "/guides/raw-vs-graded", label: "Raw vs graded: how to record your copies" },
+      { href: "/sets", label: "Set checklists" },
     ],
   },
   {

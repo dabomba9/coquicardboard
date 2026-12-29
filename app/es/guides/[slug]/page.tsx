@@ -47,7 +47,13 @@ export default async function GuideEsPage({ params }: { params: Promise<{ slug: 
         {new Date(guide.date).toLocaleDateString("es", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}
       </div>
       <div className="mt-6 space-y-4 text-[15px] leading-relaxed">
-        {guide.body.map((p, i) => <p key={i}>{p}</p>)}
+        {guide.body.map((p, i) =>
+          p.startsWith("## ") ? (
+            <h2 key={i} className="!mt-8 font-display text-lg tracking-tight">{p.slice(3)}</h2>
+          ) : (
+            <p key={i}>{p}</p>
+          )
+        )}
       </div>
       {list && listed.length > 0 && (
         <section className="mt-10">

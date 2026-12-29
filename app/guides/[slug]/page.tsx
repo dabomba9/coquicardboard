@@ -74,7 +74,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         {new Date(guide.date).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
       </div>
       <div className="mt-6 space-y-4 text-[15px] leading-relaxed">
-        {guide.body.map((p, i) => <p key={i}>{p}</p>)}
+        {guide.body.map((p, i) =>
+          p.startsWith("## ") ? (
+            <h2 key={i} className="!mt-8 font-display text-lg tracking-tight">{p.slice(3)}</h2>
+          ) : (
+            <p key={i}>{p}</p>
+          )
+        )}
       </div>
       {guide.cardList && listed.length > 0 && (
         <section className="mt-10">
@@ -102,6 +108,16 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <div className="mt-10 border-t border-border pt-6">
         <Link href={explore.href} className="text-sm text-accent hover:underline">Explore the {explore.label} →</Link>
       </div>
+    {guide.related && guide.related.length > 0 && (
+        <nav aria-label="Keep reading" className="mt-10 border-t border-border pt-6">
+          <h2 className="font-display text-sm uppercase tracking-tight">Keep reading</h2>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {guide.related.map((r) => (
+              <li key={r.href}><Link href={r.href} className="text-accent hover:underline">{r.label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </article>
   );
 }
