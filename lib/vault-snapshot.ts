@@ -47,7 +47,7 @@ export async function readVaultSnapshot(catalog: string): Promise<unknown[] | nu
   if (!base) return null;
   try {
     const v = Math.floor(Date.now() / 3_600_000);
-    const res = await fetch(`${base}/${vaultSnapshotPath(catalog)}?v=${v}`, { cache: "no-store" });
+    const res = await fetch(`${base}/${vaultSnapshotPath(catalog)}?v=${v}`, { next: { revalidate: 3600 } });
     if (!res.ok) return null;
     const rows = (await res.json()) as unknown;
     // A truncated or empty body must not be cached as the catalog.

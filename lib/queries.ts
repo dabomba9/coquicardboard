@@ -92,17 +92,18 @@ async function readVaultCatalogFromDb(catalog: string): Promise<VaultRow[]> {
 /**
  * Prefer the CDN copy (app/api/catalog/[catalog]) over reading 12k rows again.
  *
- * `cache: "no-store"` is deliberate and is the whole point: it keeps Next's Data
- * Cache out of the way — the thing that is not persisting on this deployment —
- * so the request goes out to the edge, where the HTTP cache answers it. A miss
- * costs one trip through our own route, which then does the paged read once for
- * every instance rather than once per instance.
+ * The request goes out to the edge, where the HTTP cache answers it; a miss costs
+ * one trip through our own route, which then does the paged read once for every
+ * instance rather than once per instance. `next.revalidate` rather than
+ * `cache: "no-store"` because a no-store fetch makes the CDN-cached public pages
+ * (app/anon) fail with "static to dynamic at runtime". The body is over the Data
+ * Cache's 2MB item limit, so Next skips storing it — the HTTP cache does the work.
  */
 async function readVaultCatalogFromCdn(catalog: string): Promise<VaultRow[] | null> {
   const site = process.env.NEXT_PUBLIC_SITE_URL;
   if (!site) return null;
   try {
-    const res = await fetch(`${site.replace(/\/$/, "")}/api/catalog/${catalog}`, { cache: "no-store" });
+    const res = await fetch(`${site.replace(/\/$/, "")}/api/catalog/${catalog}`, { next: { revalidate: 3600 } });
     if (!res.ok) return null;
     const rows = (await res.json()) as VaultRow[];
     // A truncated or empty body must not be cached as the catalog.

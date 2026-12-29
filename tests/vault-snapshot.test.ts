@@ -14,13 +14,13 @@ describe("vault snapshot", () => {
     expect(vaultSnapshotPath("mj-vault")).toBe("catalog/mj-vault.json");
   });
 
-  it("reads rows from an hour-versioned, uncached URL", async () => {
+  it("reads rows from an hour-versioned URL", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: "a" }] });
     vi.stubGlobal("fetch", fetchMock);
     expect(await readVaultSnapshot("mj-vault")).toEqual([{ id: "a" }]);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/^https:\/\/images\.example\.com\/catalog\/mj-vault\.json\?v=\d+$/);
-    expect(init).toEqual({ cache: "no-store" });
+    expect(init).toEqual({ next: { revalidate: 3600 } });
   });
 
   it("rejects missing, empty and malformed snapshots so callers fall back", async () => {
