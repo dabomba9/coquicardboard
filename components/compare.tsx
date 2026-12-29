@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Columns2, Check, X } from "lucide-react";
 import { toast } from "sonner";
+import { playError, playToggle } from "@/lib/sfx";
 import { COMPARE_KEY, MAX_COMPARE, compareHref, parseCompareList, toggleCompare } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,8 @@ export function useCompareList() {
     list,
     toggle: (slug: string) => {
       const r = toggleCompare(list, slug);
-      if (r.full) { toast.info(`You can compare up to ${MAX_COMPARE} cards — remove one first.`); return; }
+      if (r.full) { playError(); toast.info(`You can compare up to ${MAX_COMPARE} cards — remove one first.`); return; }
+      playToggle(r.list.includes(slug));
       write(r.list);
     },
     clear: () => write([]),

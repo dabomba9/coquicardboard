@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { allTrophies, levelFor, newlyEarned, type Trophy } from "@/lib/progress";
-import { playFanfare } from "@/lib/sfx";
+import { playFanfare, playLevelUp } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
 const SEGMENTS = 20;
@@ -32,7 +32,8 @@ export function ProgressPanel({ owned, variety, storageKey }: { owned: number; v
       const newLevel = !seen.includes(`level-${lv.level}`);
       if (newLevel) toast.success(`LEVEL UP! Lv ${lv.level} · ${lv.title}`);
       fresh.slice(0, 3).forEach((t) => toast.success(`${t.icon} Trophy unlocked: ${t.name}`, { description: t.desc }));
-      if (newLevel || fresh.length) playFanfare();
+      if (newLevel) playLevelUp();
+      else if (fresh.length) playFanfare();
     }
     try { window.localStorage.setItem(key, JSON.stringify([...levelIds, ...doneIds])); } catch {}
   }, [trophies, lv.level, lv.title, storageKey]);

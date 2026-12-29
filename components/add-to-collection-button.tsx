@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { quickAddOwned } from "@/lib/actions/holdings";
-import { playConfirm } from "@/lib/sfx";
+import { playConfirm, playError } from "@/lib/sfx";
 import { pixelBurstFrom } from "@/lib/pixel-burst";
 import { Button } from "@/components/ui/primitives";
 
@@ -33,7 +33,7 @@ export function AddToCollectionButton({
         const btn = e.currentTarget;
         start(async () => {
           const res = await quickAddOwned(cardId);
-          if (res?.error) { toast.error(res.error); return; }
+          if (res?.error) { playError(); toast.error(res.error); return; }
           toast.success("Added to your collection");
           playConfirm();
           pixelBurstFrom(btn);

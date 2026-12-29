@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { playSelect } from "@/lib/sfx";
+import { playClose, playOpen, playSelect } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
 type Item = { name: string; slug: string; tier_id: number | null; catalog: string; set: string | null };
@@ -41,10 +41,12 @@ export function CommandPalette() {
   const openerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (open) {
+      playOpen();
       openerRef.current = document.activeElement as HTMLElement | null;
       setTimeout(() => inputRef.current?.focus(), 10);
     } else {
       const opener = openerRef.current;
+      if (opener) playClose(); // only when it was actually open (opener is set on open)
       openerRef.current = null;
       if (opener?.isConnected) opener.focus();
       // eslint-disable-next-line react-hooks/set-state-in-effect

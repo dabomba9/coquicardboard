@@ -16,7 +16,7 @@ import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/components/analytics";
-import { playConfirm } from "@/lib/sfx";
+import { playConfirm, playError, playUndo } from "@/lib/sfx";
 import { pixelBurstFrom } from "@/lib/pixel-burst";
 import { cn } from "@/lib/utils";
 import { saveScroll, takeScroll } from "@/lib/scroll-memory";
@@ -171,7 +171,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
     if (isOwned(t)) return;
     startAdd(async () => {
       const res = await quickAddOwned(t.id);
-      if (res?.error) { toast.error(res.error); return; }
+      if (res?.error) { playError(); toast.error(res.error); return; }
       setOwnedLocal((prev) => new Set(prev).add(t.id));
       playConfirm();
       pixelBurstFrom(document.querySelector(`[data-tile-index="${tiles.indexOf(t)}"]`));
@@ -181,7 +181,8 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
           label: "Undo",
           onClick: async () => {
             const undone = await undoQuickAdd(holdingId);
-            if (undone.error) { toast.error(undone.error); return; }
+            if (undone.error) { playError(); toast.error(undone.error); return; }
+            playUndo();
             setOwnedLocal((prev) => { const next = new Set(prev); next.delete(t.id); return next; });
           },
         },
