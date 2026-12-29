@@ -10,6 +10,8 @@ import { SavedViews } from "@/components/saved-views";
 import { CompareToggle, CompareTray } from "@/components/compare";
 import { ShareProgressButton } from "@/components/share-progress-button";
 import { shareSummary } from "@/lib/share-summary";
+import { ProgressPanel } from "@/components/progress-panel";
+import type { Trophy } from "@/lib/progress";
 import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
@@ -54,6 +56,7 @@ type Props = {
   basePath: string;
   signedIn: boolean;
   ownedCount: number;
+  variety: Trophy[];
   // Legend art shown behind the placeholder for cards with no verified image.
   placeholderArt?: string;
   // Player name for the eBay query. VaultItem carries no catalog, so the page
@@ -61,7 +64,7 @@ type Props = {
   player: string;
 };
 
-export function VaultExplorer({ tiles, params, options, facets, total, pages, page, basePath, signedIn, ownedCount, placeholderArt, player }: Props) {
+export function VaultExplorer({ tiles, params, options, facets, total, pages, page, basePath, signedIn, ownedCount, variety, placeholderArt, player }: Props) {
   const router = useRouter();
   const pathname = basePath;
   const [text, setText] = useState(params.q);
@@ -192,6 +195,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
 
   return (
     <div className="mt-6">
+      {signedIn && <ProgressPanel owned={ownedCount + ownedLocal.size} variety={variety} storageKey={basePath} />}
       {/* Progress facets — overall + per-manufacturer collection meters (click to filter) */}
       {signedIn && shareData && (
         <div className="mb-2 flex justify-end">

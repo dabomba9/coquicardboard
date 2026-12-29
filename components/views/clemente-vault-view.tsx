@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getVaultCatalog, getMyHoldings, getMyWantCardIds } from "@/lib/queries";
 import type { ViewUser } from "@/lib/view-user";
 import { VaultExplorer, type VaultTile } from "@/components/vault-explorer";
+import { varietyTrophies } from "@/lib/progress";
 import { legendArtForCatalog } from "@/lib/legends";
 import { playerForCatalog } from "@/lib/image-search";
 import { JsonLd } from "@/components/json-ld";
@@ -58,6 +59,7 @@ export async function ClementeVaultView({ sp, user }: { sp: SearchParamsRecord; 
 
   const withImage = catalog.reduce((n, c) => n + (c.image_url ? 1 : 0), 0);
   const ownedCount = facets[0]?.owned ?? 0;
+  const variety = user ? varietyTrophies(catalog, ownedIds) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -79,6 +81,7 @@ export async function ClementeVaultView({ sp, user }: { sp: SearchParamsRecord; 
         page={page}
         signedIn={!!user}
         ownedCount={ownedCount}
+        variety={variety}
         placeholderArt={legendArtForCatalog("clemente-vault")}
         player={playerForCatalog("clemente-vault")}
       />

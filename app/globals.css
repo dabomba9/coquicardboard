@@ -619,3 +619,25 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   .pixel-btn:not(:disabled):active { transform: none; }
   .blink-cursor::after { animation: none; }
 }
+
+/* Segmented XP bar: 20 blocks; the fill is quantised to whole blocks by the component. */
+.xp-bar {
+  position: relative;
+  height: 16px;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  border: 2px solid color-mix(in oklab, var(--accent) 45%, var(--border));
+  overflow: hidden;
+}
+.xp-bar__fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s steps(8, end);
+}
+.xp-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* block gaps drawn over both track and fill */
+  background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), var(--background) calc(5% - 2px) 5%);
+  pointer-events: none;
+}
