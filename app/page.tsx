@@ -8,6 +8,8 @@ import { CardThumb } from "@/components/card-thumb";
 import { Panel, Button } from "@/components/ui/primitives";
 import { LegendsHero } from "@/components/legends-hero";
 import { Reveal } from "@/components/reveal";
+import { StreakBadge } from "@/components/streak-badge";
+import { pickDaily, utcDateKey } from "@/lib/daily";
 import { JsonLd } from "@/components/json-ld";
 import { websiteJsonLd, organizationJsonLd } from "@/lib/structured-data";
 import type { Metadata } from "next";
@@ -54,6 +56,9 @@ export default async function Home() {
   const withImg = cards.filter((c) => c.image_url);
   const hierGrid = withImg.filter((c) => c.tier_id === 1).slice(0, 5);
   const vaultGrid = withImg.slice(5, 10);
+  // Card of the day: the same pick for everyone (this page is CDN-cached), stable order so
+  // it only changes when the date does.
+  const daily = pickDaily([...withImg].sort((a, b) => a.slug.localeCompare(b.slug)), utcDateKey(new Date()));
 
   // Live counts (cached an hour); the old band said "24,000+" forever.
   const stats = counts
@@ -89,6 +94,29 @@ export default async function Home() {
           </div>
         </section>
       </Reveal>
+
+      {/* Card of the day + visit streak */}
+      {daily && (
+        <Reveal>
+          <section className="mx-auto max-w-5xl px-4 pb-6">
+            <div className="pixel-panel flex items-center gap-4 p-4 sm:gap-6 sm:p-5">
+              <Link href={`/cards/${daily.slug}`} className="group block w-28 shrink-0 sm:w-36">
+                <CardThumb card={{ ...daily, sets: daily.sets }} optimize placeholderArt={legendArtForCatalog("mj-hierarchy")} className="transition-transform group-hover:-translate-y-1" />
+              </Link>
+              <div className="min-w-0">
+                <div className="font-data text-sm uppercase tracking-wide text-accent">Card of the day</div>
+                <h2 className="mt-1 line-clamp-2 font-display text-lg leading-snug tracking-tight">{daily.name}</h2>
+                <p className="mt-1 text-xs text-muted">{[daily.year, daily.sets?.name].filter(Boolean).join(" · ")}</p>
+                <Link href={`/cards/${daily.slug}`} className="mt-3 inline-block text-sm text-accent underline underline-offset-2 hover:no-underline">See the card →</Link>
+                <div className="mt-3 border-t border-border/50 pt-3">
+                  <StreakBadge />
+                  <p className="mt-1 text-[11px] text-muted">Come back tomorrow for a new card. Visit days in a row to earn badges.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </Reveal>
+      )}
 
       {/* Recently added — the newest pictured vault cards, so returning visitors
           (and crawlers) see the catalogs growing. */}
