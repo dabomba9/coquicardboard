@@ -12,12 +12,23 @@ import type { CardPrice, CardWithSet } from "@/lib/types";
 
 // A picker-driven view of 2–3 specific cards: no value for search engines, so keep it
 // out of the index. (Prices come from the same cached reads the card pages use.)
-export const metadata: Metadata = {
-  title: "Compare cards",
-  robots: { index: false, follow: true },
-};
-
 type Props = { searchParams: Promise<{ cards?: string | string[] }> };
+
+// Link previews (chat, social) draw a side-by-side picture of the cards in the URL.
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const slugs = parseCompareParam((await searchParams).cards);
+  const image = slugs.length >= 2 ? `/api/og/compare?cards=${slugs.join(",")}` : null;
+  return {
+    title: "Compare cards",
+    robots: { index: false, follow: true },
+    ...(image
+      ? {
+          openGraph: { title: "Compare cards · Coqui Cardboard", description: "Two or three cards side by side, with prices.", images: [{ url: image, width: 1200, height: 630 }] },
+          twitter: { card: "summary_large_image", images: [image] },
+        }
+      : {}),
+  };
+}
 
 type Col = { card: CardWithSet; headline: CardPrice | null; others: CardPrice[] };
 
