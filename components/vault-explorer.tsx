@@ -7,6 +7,8 @@ import { Search, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardThumb } from "@/components/card-thumb";
 import { SavedViews } from "@/components/saved-views";
+import { ShareProgressButton } from "@/components/share-progress-button";
+import { shareSummary } from "@/lib/share-summary";
 import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
@@ -183,12 +185,18 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
 
   const selectCls =
     "h-9 rounded-full border border-border/60 bg-foreground/[0.03] px-3 text-sm text-foreground transition-colors hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+  const shareData = signedIn ? shareSummary(facets, ownedCount + ownedLocal.size) : null;
   const chips = activeFilterChips(params);
   const hasFilters = chips.length > 0;
 
   return (
     <div className="mt-6">
       {/* Progress facets — overall + per-manufacturer collection meters (click to filter) */}
+      {signedIn && shareData && (
+        <div className="mb-2 flex justify-end">
+          <ShareProgressButton summary={shareData} title={`${player} cards`} />
+        </div>
+      )}
       {signedIn && (
         <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {facets.map((f, i) => (
