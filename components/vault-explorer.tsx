@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Search, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardThumb } from "@/components/card-thumb";
+import { SavedViews } from "@/components/saved-views";
 import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
@@ -261,6 +262,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
               <X size={12} aria-hidden="true" />
             </button>
           ))}
+          <SavedViews basePath={pathname} params={params} />
           {hasFilters && (
             <Link href={pathname} replace scroll={false} className="font-sans text-[9px] uppercase text-muted underline hover:text-foreground">Clear</Link>
           )}
