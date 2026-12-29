@@ -13,6 +13,7 @@ import { trackEvent } from "@/components/analytics";
 import { playConfirm } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 import { saveScroll, takeScroll } from "@/lib/scroll-memory";
+import { countColumns, isGridKey, nextGridIndex } from "@/lib/grid-nav";
 import { activeFilterChips, vaultSearchParams, type VaultItem, type VaultParams, type SortKey, type Facet } from "@/lib/vault-filter";
 
 export type VaultTile = VaultItem & { owned: boolean; forTrade: boolean; wanted: boolean };
@@ -60,6 +61,8 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
   const router = useRouter();
   const pathname = basePath;
   const [text, setText] = useState(params.q);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [ownedLocal, setOwnedLocal] = useState<Set<string>>(new Set());
   const [, startAdd] = useTransition();
   // Once the server hands us a fresh owned count (after a navigation/refresh) it
@@ -118,7 +121,44 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setText(params.q); }, [params.q]);
 
-  function quickAdd(e: React.MouseEvent, t: VaultTile) {
+  // "/" jumps to the search box from anywhere on the page (unless already typing).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+      searchRef.current?.select();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // With a tile focused: arrows/Home/End move between tiles, "o" adds it to the collection.
+  function onGridKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tile = (e.target as HTMLElement).closest<HTMLElement>("[data-tile-index]");
+    const grid = gridRef.current;
+    if (!tile || !grid) return;
+    const links = Array.from(grid.querySelectorAll<HTMLElement>("[data-tile-index]"));
+    if (isGridKey(e.key)) {
+      e.preventDefault();
+      const cols = countColumns(links.map((l) => l.getBoundingClientRect().top));
+      const next = links[nextGridIndex(e.key, links.indexOf(tile), links.length, cols)];
+      next?.focus();
+      next?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "o" || e.key === "O") {
+      const t = tiles[Number(tile.dataset.tileIndex)];
+      if (!t) return;
+      e.preventDefault();
+      if (!signedIn) { toast.info("Sign in to track your collection"); return; }
+      if (isOwned(t)) { toast.info("Already in your collection"); return; }
+      quickAdd({ preventDefault() {}, stopPropagation() {} }, t);
+    }
+  }
+
+  function quickAdd(e: { preventDefault(): void; stopPropagation(): void }, t: VaultTile) {
     e.preventDefault(); e.stopPropagation();
     if (isOwned(t)) return;
     startAdd(async () => {
@@ -175,11 +215,17 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
           <div className="relative max-w-xs flex-1">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
+              ref={searchRef}
+              aria-keyshortcuts="/"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Search name or card number…"
-              className="h-9 w-full rounded-full border border-border/60 bg-foreground/[0.03] pl-9 pr-3.5 text-sm text-foreground transition-colors placeholder:text-muted hover:border-border focus:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.blur(); }}
+              className="h-9 w-full rounded-full border border-border/60 bg-foreground/[0.03] pl-9 pr-9 text-sm text-foreground transition-colors placeholder:text-muted hover:border-border focus:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
+            {!text && (
+              <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border/60 px-1.5 text-[10px] leading-4 text-muted sm:block">/</kbd>
+            )}
           </div>
           <select value={params.cardType} onChange={(e) => navigate({ type: e.target.value || null })} className={selectCls} aria-label="Card type">
             <option value="">All types</option>
@@ -242,6 +288,8 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
       ) : (
         <>
           <div
+            ref={gridRef}
+            onKeyDown={onGridKeyDown}
             aria-busy={filtering}
             className={cn("grid grid-cols-2 gap-3 transition-opacity duration-150 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8", filtering && "pointer-events-none opacity-40")}
           >
@@ -253,7 +301,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
                 // <button> — and would have nested the eBay <a> — inside an anchor.
                 // That's invalid and browsers mangle it.
                 <div key={c.id} className="group relative">
-                  <Link href={`/cards/${c.slug}`} className="block" onClick={() => saveScroll(window.sessionStorage, currentUrlKey(), window.scrollY)}>
+                  <Link href={`/cards/${c.slug}`} data-tile-index={i} className="block scroll-mb-24 scroll-mt-44" onClick={() => saveScroll(window.sessionStorage, currentUrlKey(), window.scrollY)}>
                     <CardThumb
                       card={{
                         name: c.name ?? "",
