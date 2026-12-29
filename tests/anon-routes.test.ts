@@ -10,6 +10,8 @@ describe("anon routes", () => {
     expect(anonRewritePath("/guides/grading-basics", false)).toBe("/anon/v1/guides/grading-basics");
     expect(anonRewritePath("/sets/mj-vault/1986-fleer", false)).toBe("/anon/v1/sets/mj-vault/1986-fleer");
     expect(anonRewritePath("/sets/", false)).toBe("/anon/v1/sets");
+    expect(anonRewritePath("/es", false)).toBe("/anon/v1/es");
+    expect(anonRewritePath("/es/guides/raw-vs-graded", false)).toBe("/anon/v1/es/guides/raw-vs-graded");
   });
 
   it("keeps signed-in users on the live page when it is personalised", () => {
@@ -21,6 +23,7 @@ describe("anon routes", () => {
     // identical for everyone, so the cached copy is fine
     expect(anonRewritePath("/guides/grading-basics", true)).toBe("/anon/v1/guides/grading-basics");
     expect(anonRewritePath("/", true)).toBe("/anon/v1");
+    expect(anonRewritePath("/es/guides", true)).toBe("/anon/v1/es/guides");
   });
 
   it("caches vault lists per filter combination, for anonymous visitors only", () => {

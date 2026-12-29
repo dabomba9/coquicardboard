@@ -54,6 +54,7 @@ export function SiteFooter() {
               <div className="font-sans text-[10px] uppercase tracking-wide text-muted">Learn</div>
               <ul className="mt-2 space-y-1.5">
                 <li><Link href="/guides" className={linkCls}>Guides</Link></li>
+                <li><Link href="/es" hrefLang="es" lang="es" className={linkCls}>Español</Link></li>
                 <li><Link href="/login" className={linkCls}>Sign in</Link></li>
               </ul>
             </div>

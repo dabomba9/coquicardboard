@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getGuide, type Guide } from "@/data/guides";
+import { hasSpanishGuide } from "@/lib/i18n";
 import { getHierarchyCatalog } from "@/lib/queries";
 import { CardThumb } from "@/components/card-thumb";
 import { legendArtForCatalog } from "@/lib/legends";
@@ -22,7 +23,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: g.title,
     description: g.excerpt,
-    alternates: { canonical: `/guides/${slug}` },
+    alternates: {
+      canonical: `/guides/${slug}`,
+      // Only when a Spanish edition exists; hreflang pairs must point at each other.
+      ...(hasSpanishGuide(slug) ? { languages: { en: `/guides/${slug}`, es: `/es/guides/${slug}`, "x-default": `/guides/${slug}` } } : {}),
+    },
     openGraph: {
       title: `${g.title} · Coqui Cardboard`,
       description: g.excerpt,
@@ -58,7 +63,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   return (
     <article className="mx-auto max-w-2xl px-4 py-10">
       <JsonLd data={articleJsonLd({ title: guide.title, description: guide.excerpt, slug: guide.slug, date: guide.date })} />
-      <Link href="/guides" className="text-sm text-muted hover:text-foreground">← Guides</Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/guides" className="text-sm text-muted hover:text-foreground">← Guides</Link>
+        {hasSpanishGuide(guide.slug) && (
+          <Link href={`/es/guides/${guide.slug}`} hrefLang="es" lang="es" className="text-sm text-accent hover:underline">Leer en español</Link>
+        )}
+      </div>
       <h1 className="mt-4 font-display text-2xl tracking-tight">{guide.title}</h1>
       <div className="mt-1 text-sm text-muted">
         {new Date(guide.date).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}

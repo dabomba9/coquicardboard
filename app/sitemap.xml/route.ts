@@ -2,6 +2,7 @@ import { getIndexableCardSlugs, getVaultSets, type IndexableCard } from "@/lib/q
 import { CATALOGS } from "@/lib/catalogs";
 import { isSetPageWorthy } from "@/lib/vault-sets";
 import { GUIDES } from "@/data/guides";
+import { hasSpanishGuide, spanishGuides } from "@/lib/i18n";
 
 /**
  * The sitemap, as a route handler rather than app/sitemap.ts.
@@ -39,7 +40,16 @@ type Entry = {
   lastModified?: string;
   changeFrequency: string;
   priority: number;
+  /** hreflang alternates (including this URL itself), rendered as xhtml:link elements. */
+  alternates?: { hreflang: string; href: string }[];
 };
+
+// English + Spanish alternates for one page, each pointing at the other (and the English page as x-default).
+const pair = (en: string, es: string) => [
+  { hreflang: "en", href: `${base}${en}` },
+  { hreflang: "es", href: `${base}${es}` },
+  { hreflang: "x-default", href: `${base}${en}` },
+];
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -53,11 +63,12 @@ function toXml(entries: Entry[]): string {
         ...(e.lastModified ? [`<lastmod>${esc(e.lastModified)}</lastmod>`] : []),
         `<changefreq>${e.changeFrequency}</changefreq>`,
         `<priority>${e.priority}</priority>`,
+        ...(e.alternates ?? []).map((a) => `<xhtml:link rel="alternate" hreflang="${esc(a.hreflang)}" href="${esc(a.href)}"/>`),
         "</url>",
       ].join("\n")
     )
     .join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${body}\n</urlset>\n`;
 }
 
 // Static pages + guides + every card WORTH indexing — one with an image or a real
@@ -75,7 +86,8 @@ export async function GET() {
   }
 
   const staticPages: Entry[] = [
-    { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/`, changeFrequency: "weekly", priority: 1, alternates: pair("/", "/es") },
+    { url: `${base}/es`, changeFrequency: "weekly", priority: 0.7, alternates: pair("/", "/es") },
     { url: `${base}/mj-hierarchy`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/mamba-hierarchy`, changeFrequency: "weekly", priority: 0.88 },
     { url: `${base}/mamba-origins`, changeFrequency: "weekly", priority: 0.85 },
@@ -83,7 +95,8 @@ export async function GET() {
     { url: `${base}/kobe-vault`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/clemente-vault`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/killebrew-vault`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${base}/guides`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${base}/guides`, changeFrequency: "monthly", priority: 0.5, alternates: pair("/guides", "/es/guides") },
+    { url: `${base}/es/guides`, changeFrequency: "monthly", priority: 0.4, alternates: pair("/guides", "/es/guides") },
     { url: `${base}/sets`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },
@@ -94,6 +107,15 @@ export async function GET() {
     lastModified: g.date,
     changeFrequency: "yearly",
     priority: 0.5,
+    ...(hasSpanishGuide(g.slug) ? { alternates: pair(`/guides/${g.slug}`, `/es/guides/${g.slug}`) } : {}),
+  }));
+  // Spanish editions: each lists both languages, as hreflang requires.
+  const guidePagesEs: Entry[] = spanishGuides().map((g) => ({
+    url: `${base}/es/guides/${g.slug}`,
+    lastModified: g.date,
+    changeFrequency: "yearly",
+    priority: 0.5,
+    alternates: pair(`/guides/${g.slug}`, `/es/guides/${g.slug}`),
   }));
 
   // Vault set checklists that earn a page (3+ cards, at least one pictured).
@@ -126,7 +148,7 @@ export async function GET() {
     priority: 0.6,
   }));
 
-  const xml = toXml([...staticPages, ...guidePages, ...setPages, ...cardPages]);
+  const xml = toXml([...staticPages, ...guidePages, ...guidePagesEs, ...setPages, ...cardPages]);
 
   return new Response(xml, {
     headers: {

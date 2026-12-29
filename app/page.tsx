@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   title: "Coqui Cardboard — Jordan, Bryant, Clemente & Killebrew card catalogs",
   description:
     "Browse curated card hierarchies and complete player vaults for Michael Jordan, Kobe Bryant, Roberto Clemente and Harmon Killebrew — track what you own, follow market value, and build a want list.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { en: "/", es: "/es", "x-default": "/" } },
 };
 
 const FEATURES = [
