@@ -67,6 +67,13 @@ export function CommandPalette() {
 
   const results = items;
 
+  // Keep the highlighted row on screen as the arrow keys move past the visible list,
+  // with a blip per move (throttled inside playSelect).
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`#cp-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active, items]);
+
   function go(i: Item) {
     playSelect();
     setOpen(false);
@@ -76,22 +83,32 @@ export function CommandPalette() {
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-[12vh]"
       onClick={() => setOpen(false)}
     >
       <div
-        className="font-modern w-full max-w-xl overflow-hidden rounded-2xl border border-border/50 bg-background/90 shadow-2xl backdrop-blur-xl"
+        className="font-modern pixel-panel palette-pop w-full max-w-xl overflow-hidden rounded-lg bg-background"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="border-b-2 border-border/60 bg-accent/10 px-3 py-1.5 font-display text-sm uppercase tracking-wide text-accent">
+          Select card
+        </div>
         <div className="flex items-center gap-2 border-b border-border/50 px-3">
           <Search size={16} className="text-muted" />
           <input
             ref={inputRef}
             value={q}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cp-list"
+            aria-activedescendant={results[active] ? `cp-opt-${active}` : undefined}
+            aria-label="Search cards"
             onChange={(e) => { setQ(e.target.value); setActive(0); }}
             onKeyDown={(e) => {
-              if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
-              else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+              if (e.key === "ArrowDown") { e.preventDefault(); playSelect(); setActive((a) => Math.min(a + 1, results.length - 1)); }
+              else if (e.key === "ArrowUp") { e.preventDefault(); playSelect(); setActive((a) => Math.max(a - 1, 0)); }
+              else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+              else if (e.key === "End") { e.preventDefault(); setActive(Math.max(results.length - 1, 0)); }
               else if (e.key === "Enter" && results[active]) go(results[active]);
             }}
             placeholder="Search cards…"
@@ -99,18 +116,26 @@ export function CommandPalette() {
           />
           <kbd className="rounded-md border border-border/60 bg-foreground/5 px-1.5 py-0.5 text-[11px] leading-none text-muted">esc</kbd>
         </div>
-        <ul className="max-h-80 overflow-y-auto p-2">
+        <ul id="cp-list" ref={listRef} role="listbox" aria-label="Matching cards" className="max-h-80 overflow-y-auto p-2">
           {results.map((i, idx) => (
-            <li key={i.slug}>
+            <li key={i.slug} role="presentation">
               <button
+                id={`cp-opt-${idx}`}
+                role="option"
+                aria-selected={idx === active}
+                tabIndex={-1}
                 onMouseEnter={() => setActive(idx)}
                 onClick={() => go(i)}
                 className={cn(
-                  "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                  idx === active ? "bg-accent/12 text-accent" : "hover:bg-foreground/5"
+                  "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm",
+                  idx === active ? "bg-accent/15 text-accent" : "hover:bg-foreground/5"
                 )}
               >
-                <span className="truncate">{i.name}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  {/* JRPG cursor: only the active row shows the ▶ (space is reserved so rows don't shift) */}
+                  <span aria-hidden="true" className={cn("w-3 shrink-0 text-xs", idx === active ? "opacity-100" : "opacity-0")}>▶</span>
+                  <span className="truncate">{i.name}</span>
+                </span>
                 <span className={cn("shrink-0 text-xs", idx === active ? "text-accent" : "text-muted")}>
                   {i.catalog === "mj-vault" ? "Vault"
                     : i.catalog === "kobe-vault" ? "Kobe Vault"
@@ -123,8 +148,13 @@ export function CommandPalette() {
               </button>
             </li>
           ))}
-          {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No cards found.</li>}
+          {results.length === 0 && <li role="presentation" className="px-3 py-6 text-center text-sm text-muted">No cards found. Try another name.</li>}
         </ul>
+        <div className="flex items-center gap-4 border-t-2 border-border/60 bg-foreground/[0.03] px-3 py-1.5 font-data text-xs text-muted">
+          <span>↑↓ MOVE</span>
+          <span>⏎ SELECT</span>
+          <span>ESC CLOSE</span>
+        </div>
       </div>
     </div>
   );
