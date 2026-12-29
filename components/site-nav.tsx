@@ -20,6 +20,7 @@ export function SiteNav() {
     let live = true;
     if (!hasSession) {
       sessionStorage.removeItem(CACHE_KEY);
+      document.documentElement.removeAttribute("data-session");
       // After sign-out the nav must drop back to the logged-out state.
       queueMicrotask(() => { if (live) setMe((m) => (m.authed ? ANON : m)); });
       return () => { live = false; };
@@ -32,10 +33,12 @@ export function SiteNav() {
       .then((r) => (r.ok ? (r.json() as Promise<Me>) : ANON))
       .then((next) => {
         if (!live) return;
+        // A stale/expired cookie is not a session: bring the Sign in button back.
+        if (!next.authed) document.documentElement.removeAttribute("data-session");
         setMe(next);
         sessionStorage.setItem(CACHE_KEY, JSON.stringify(next));
       })
-      .catch(() => {});
+      .catch(() => { document.documentElement.removeAttribute("data-session"); });
     return () => { live = false; };
   }, [pathname]);
 

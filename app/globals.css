@@ -484,6 +484,9 @@ body {
   50% { translate: 0 4px; }
 }
 
+/* Signed-in visitors: keep the Sign in button's space but don't show it while /api/me loads. */
+html[data-session] .signin-slot { visibility: hidden; }
+
 /* Pixel skeleton — 2-color stepped wipe instead of a smooth shimmer. */
 .skeleton {
   position: relative;

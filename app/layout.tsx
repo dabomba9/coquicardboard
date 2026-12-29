@@ -55,6 +55,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
       className={`${pixelDisplay.variable} ${pixelData.variable} h-full`}
     >
+      <head>
+        {/* Flags a visitor who has a session cookie before first paint, so the cached
+            "Sign in" button can be hidden instead of flashing for signed-in users. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(/(?:^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.dataset.session="1"}catch(e){}` }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         <Providers>
           <SiteNav />

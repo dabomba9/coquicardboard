@@ -282,7 +282,7 @@ export function NavBar({
             {authed ? (
               <AccountMenu email={email} links={[...authedLinks, ...adminLinks]} pathname={pathname} />
             ) : (
-              <Link href="/login" className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-black transition hover:brightness-105">Sign in</Link>
+              <Link href="/login" className="signin-slot rounded-full bg-accent px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-black transition hover:brightness-105">Sign in</Link>
             )}
           </div>
 
@@ -325,7 +325,7 @@ export function NavBar({
                   </form>
                 </div>
               ) : (
-                <Link href="/login" onClick={() => setOpen(false)} className="block rounded-full bg-accent px-4 py-2 text-center text-sm font-semibold text-black hover:brightness-105">Sign in</Link>
+                <Link href="/login" onClick={() => setOpen(false)} className="signin-slot block rounded-full bg-accent px-4 py-2 text-center text-sm font-semibold text-black hover:brightness-105">Sign in</Link>
               )}
             </div>
           </div>

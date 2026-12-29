@@ -94,8 +94,11 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
     const qs = next.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   }
-  const navigate = (overrides: Record<string, string | null>) =>
-    router.replace(hrefWith(overrides), { scroll: false });
+  // Filter changes fetch a new server render; while it loads, dim the grid instead
+  // of leaving stale cards looking final.
+  const [filtering, startFilter] = useTransition();
+  const goTo = (href: string) => startFilter(() => router.replace(href, { scroll: false }));
+  const navigate = (overrides: Record<string, string | null>) => goTo(hrefWith(overrides));
 
   // Debounced free-text search → URL.
   const firstRun = useRef(true);
@@ -104,7 +107,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
     const id = setTimeout(() => {
       const q = text.trim();
       if (q !== params.q) {
-        router.replace(hrefWith({ q: q || null }), { scroll: false });
+        goTo(hrefWith({ q: q || null }));
         if (q) trackEvent("search", { search_term: q });
       }
     }, 200);
@@ -215,8 +218,8 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
           {hasFilters && (
             <Link href={pathname} replace scroll={false} className="font-sans text-[9px] uppercase text-muted underline hover:text-foreground">Clear</Link>
           )}
-          <span className="ml-auto font-data text-sm text-muted">
-            {total.toLocaleString()} cards{signedIn ? ` · ${(ownedCount + ownedLocal.size).toLocaleString()} owned` : ""}
+          <span className="ml-auto font-data text-sm text-muted" role="status" aria-live="polite">
+            {filtering ? "Loading…" : `${total.toLocaleString()} cards${signedIn ? ` · ${(ownedCount + ownedLocal.size).toLocaleString()} owned` : ""}`}
           </span>
         </div>
       </div>
@@ -238,7 +241,10 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+          <div
+            aria-busy={filtering}
+            className={cn("grid grid-cols-2 gap-3 transition-opacity duration-150 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8", filtering && "pointer-events-none opacity-40")}
+          >
             {tiles.map((c, i) => {
               const owned = isOwned(c);
               return (
