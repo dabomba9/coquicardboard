@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const hasSession = request.cookies.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
-  const target = anonRewritePath(pathname, hasSession);
+  const target = anonRewritePath(pathname, hasSession, request.nextUrl.search);
   if (target) {
     // No session to refresh and nothing personal to render: serve the CDN-cached copy.
     const url = request.nextUrl.clone();

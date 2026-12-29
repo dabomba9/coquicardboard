@@ -161,3 +161,35 @@ export function vaultCanonical(base: string, sp: Record<string, string | string[
   const { page } = parseVaultParams(sp);
   return present.every((k) => k === "page") && page > 1 ? `${base}?page=${page}` : base;
 }
+
+export type SearchParamsRecord = Record<string, string | string[] | undefined>;
+
+/** The query string for a parsed VaultParams: defaults dropped, key order fixed. */
+export function vaultSearchParams(p: VaultParams): URLSearchParams {
+  const out = new URLSearchParams();
+  if (p.q) out.set("q", p.q);
+  if (p.manufacturer) out.set("manufacturer", p.manufacturer);
+  if (p.cardType) out.set("type", p.cardType);
+  if (p.year) out.set("year", p.year);
+  if (p.hasImage) out.set("img", "1");
+  if (p.ownership !== "all") out.set("ownership", p.ownership);
+  if (p.sort !== "year") out.set("sort", p.sort);
+  if (p.page > 1) out.set("page", String(p.page));
+  return out;
+}
+
+/**
+ * Path segment for the CDN-cached copy of a vault view, or null when the view is
+ * not worth caching (free-text search is unbounded, so those stay live). Equivalent
+ * URLs — extra tracking params, reordered keys — map to the same segment.
+ */
+export function vaultCacheSegment(search: string): string | null {
+  const p = parseVaultParams(Object.fromEntries(new URLSearchParams(search)));
+  if (p.q) return null;
+  return encodeURIComponent(vaultSearchParams(p).toString() || "all");
+}
+
+export function vaultSegmentParams(segment: string): SearchParamsRecord {
+  const qs = segment === "all" ? "" : segment;
+  return Object.fromEntries(new URLSearchParams(qs));
+}

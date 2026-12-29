@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Search, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -12,7 +12,7 @@ import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/components/analytics";
 import { playConfirm } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
-import type { VaultItem, VaultParams, SortKey, Facet } from "@/lib/vault-filter";
+import { vaultSearchParams, type VaultItem, type VaultParams, type SortKey, type Facet } from "@/lib/vault-filter";
 
 export type VaultTile = VaultItem & { owned: boolean; forTrade: boolean; wanted: boolean };
 
@@ -34,6 +34,9 @@ type Props = {
   total: number;
   pages: number;
   page: number;
+  // Public path of this vault (/vault, /kobe-vault…). Links are built from it and
+  // from `params`, not the router, so the CDN-cached copy renders the same hrefs.
+  basePath: string;
   signedIn: boolean;
   ownedCount: number;
   // Legend art shown behind the placeholder for cards with no verified image.
@@ -43,10 +46,9 @@ type Props = {
   player: string;
 };
 
-export function VaultExplorer({ tiles, params, options, facets, total, pages, page, signedIn, ownedCount, placeholderArt, player }: Props) {
+export function VaultExplorer({ tiles, params, options, facets, total, pages, page, basePath, signedIn, ownedCount, placeholderArt, player }: Props) {
   const router = useRouter();
-  const pathname = usePathname();
-  const sp = useSearchParams();
+  const pathname = basePath;
   const [text, setText] = useState(params.q);
   const [ownedLocal, setOwnedLocal] = useState<Set<string>>(new Set());
   const [, startAdd] = useTransition();
@@ -56,7 +58,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
   // Build a URL from the current params with `overrides` applied. Any non-page
   // change resets to page 1; empty/default values drop the key.
   function hrefWith(overrides: Record<string, string | null>): string {
-    const next = new URLSearchParams(sp.toString());
+    const next = vaultSearchParams(params);
     for (const [k, v] of Object.entries(overrides)) {
       if (v === null || v === "") next.delete(k);
       else next.set(k, v);

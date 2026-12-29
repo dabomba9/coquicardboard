@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { vaultSegmentParams } from "@/lib/vault-filter";
 import { anonPublicPath, anonRewritePath } from "@/lib/anon-routes";
 
 describe("anon routes", () => {
@@ -19,8 +20,25 @@ describe("anon routes", () => {
     expect(anonRewritePath("/", true)).toBe("/anon/v1");
   });
 
-  it("never touches routes that read the query, the account, or the API", () => {
-    for (const p of ["/vault", "/kobe-vault", "/collection", "/want-list", "/login", "/api/me", "/sitemap.xml", "/u/someone", "/cards", "/cards/a/b"]) {
+  it("caches vault lists per filter combination, for anonymous visitors only", () => {
+    expect(anonRewritePath("/vault", false, "")).toBe("/anon/v1/vault/all");
+    expect(anonRewritePath("/kobe-vault", false, "?page=2&utm_source=x")).toBe("/anon/v1/kobe-vault/page%3D2");
+    // equivalent URLs share one cached page
+    expect(anonRewritePath("/vault", false, "?sort=name&year=1986")).toBe(anonRewritePath("/vault", false, "?year=1986&sort=name&fbclid=1"));
+    expect(anonRewritePath("/vault", false, "?sort=bogus&page=0")).toBe("/anon/v1/vault/all");
+    expect(anonRewritePath("/vault", true, "")).toBeNull();
+    // free-text search is unbounded, so it stays live
+    expect(anonRewritePath("/vault", false, "?q=jordan")).toBeNull();
+  });
+
+  it("round-trips a vault segment", () => {
+    const seg = decodeURIComponent(anonRewritePath("/vault", false, "?manufacturer=Fleer&page=3")!.split("/").pop()!);
+    expect(vaultSegmentParams(seg)).toEqual({ manufacturer: "Fleer", page: "3" });
+    expect(vaultSegmentParams("all")).toEqual({});
+  });
+
+  it("never touches routes that read the account or the API", () => {
+    for (const p of ["/collection", "/want-list", "/login", "/api/me", "/sitemap.xml", "/u/someone", "/cards", "/cards/a/b"]) {
       expect(anonRewritePath(p, false)).toBeNull();
     }
   });
