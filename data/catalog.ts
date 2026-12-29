@@ -21,6 +21,7 @@ export type Tier = {
 
 export type SeedCard = {
   name: string;
+  slug?: string; // optional explicit slug; otherwise built by cardSlug()
   tier_id: number;
   setName: string;
   year: number;

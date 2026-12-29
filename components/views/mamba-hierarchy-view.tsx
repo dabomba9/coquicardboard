@@ -11,12 +11,12 @@ import { MAMBA_TIERS } from "@/data/mamba-hierarchy";
 export const metadata: Metadata = {
   title: "The Mamba Hierarchy — Kobe Bryant's definitive cards",
   description:
-    "Kobe Bryant's most significant cards ranked across three tiers — from the grails to the foundation. Track what you own and follow live market value.",
+    "Kobe Bryant's most significant cards ranked across four tiers — from the grails to the foundation. Track what you own and follow live market value.",
   alternates: { canonical: "/mamba-hierarchy" },
   openGraph: {
     title: "The Mamba Hierarchy · Coqui Cardboard",
     description:
-      "Kobe Bryant's most significant cards ranked across three tiers — the grails, elite chase, and the foundation.",
+      "Kobe Bryant's most significant cards ranked across four tiers — the grails, elite chase, collector favorites and the foundation.",
     url: "/mamba-hierarchy",
     type: "website",
   },

@@ -78,7 +78,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       "Brand-specific names matter when you search. The Bowman's Best Atomic Refractor and the Finest Bronze Refractor are both in Kobe Bryant's 1996–97 rookie-year Black Mamba tier on this site, and Topps Chrome has both a base card and a Refractor of the same design.",
     ],
     related: ["parallel", "serial-numbered-card", "rookie-card"],
-    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 16 grails" }],
+    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 17 grails" }],
   },
   {
     slug: "serial-numbered-card",
@@ -101,10 +101,10 @@ export const GLOSSARY: GlossaryTerm[] = [
       "A 1/1, or one-of-one, is a card of which only a single copy exists. It is written as 1/1 and is the scarcest a numbered card can be.",
     body: [
       "One-of-ones show up as top-tier parallels, special signatures or printing plates. Because there is only one, every 1/1 is a unique collectible and prices are set one sale at a time, not by a market of comparable copies.",
-      "An example from this site is the Upper Deck Exquisite Logoman dual autograph of Kobe Bryant and Magic Johnson, which is numbered 1/1 and sits in the Black Mamba tier.",
+      "An example is the Upper Deck Exquisite Logoman dual autograph of Kobe Bryant and Magic Johnson, which is numbered 1/1. This site's hierarchies leave one-of-ones out, because with no market of comparable copies they cannot be ranked by price.",
     ],
     related: ["serial-numbered-card", "autograph-card", "parallel"],
-    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 16 grails" }],
+    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 17 grails" }],
   },
   {
     slug: "short-print",
@@ -127,7 +127,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       "An autograph card is a card that was signed as part of its manufacture and issued in packs. It is different from a card the player signed later, which a third party would need to authenticate.",
     body: [
       "Manufacturers distinguish two ways of signing. An on-card autograph is signed directly on the card; a sticker autograph is signed on a clear label that is stuck onto the card. Many collectors prefer on-card signatures, though a great player's sticker auto can still be highly valued.",
-      "Most autograph cards are also serial numbered. Five of the Black Mamba tier's modern cards are serial-numbered autographs, from the 1/1 Exquisite Logoman dual autograph to the Panini Immaculate Autographed Patches at /100 and the Flawless Patch Autographs at /25.",
+      "Most autograph cards are also serial numbered. Autographs are left out of this site's hierarchies, which rank the cards themselves, but modern Kobe autographs such as the Panini Immaculate Autographed Patches at /100 and the Flawless Patch Autographs at /25 are all serial numbered.",
     ],
     related: ["memorabilia-card", "serial-numbered-card", "one-of-one"],
     links: [{ href: "/mamba-hierarchy", label: "Kobe Bryant: Mamba hierarchy" }],
@@ -178,7 +178,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       "A card hierarchy is a ranked map of a player's most important cards, sorted into tiers by rarity and significance. It helps a collector decide which cards define the hobby for that player and which to go after first.",
     body: [
       "Instead of treating every card as equal, a hierarchy puts the grails at the top and the foundational cards at the base, so progress through it is easy to measure. The concept of the Michael Jordan hierarchy comes from Cajun Cardboard.",
-      "Coqui Cardboard tracks the Michael Jordan hierarchy (378 cards in four tiers), plus a Kobe Bryant Mamba hierarchy (75 cards in three tiers). Tiering is editorial: a map for prioritizing, not a price guide.",
+      "Coqui Cardboard tracks the Michael Jordan hierarchy (378 cards in four tiers), plus a Kobe Bryant Mamba hierarchy (141 cards in four tiers). Tiering is editorial: a map for prioritizing, not a price guide.",
     ],
     related: ["rookie-card", "serial-numbered-card", "parallel"],
     links: [

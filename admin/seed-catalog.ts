@@ -13,14 +13,14 @@ import { createClient } from "@supabase/supabase-js";
 import { TIERS, cardSlug, type SeedCard } from "../data/catalog";
 import { loadChecklist } from "../data/checklist";
 import { loadKobeChecklist } from "../data/kobe-checklist";
-import { loadMambaHierarchy } from "../data/mamba-hierarchy";
+import { loadMambaHierarchy, RETIRED_MAMBA_SLUGS } from "../data/mamba-hierarchy";
 
 config({ path: ".env.local" });
 
 // Which catalog to seed.
 //   npm run seed         → MJ hierarchy
 //   npm run seed:kobe    → Kobe rookies (Mamba Origins)
-//   npm run seed:mamba   → Mamba Hierarchy (curated, career-spanning, 3 tiers)
+//   npm run seed:mamba   → Mamba Hierarchy (curated, career-spanning, 4 tiers)
 const CATALOG = process.argv[2] ?? process.env.SEED_CATALOG ?? "mj-hierarchy";
 const isKobe = CATALOG === "kobe-hierarchy";
 const isMamba = CATALOG === "mamba-hierarchy";
@@ -46,7 +46,7 @@ async function main() {
 
   // 1. Tiers ---------------------------------------------------------------
   // Only the MJ hierarchy owns the global `tiers` table (ids 1-4). Kobe groups by
-  // brand (cosmetic tier_id); the Mamba Hierarchy supplies its own 3-tier metadata
+  // brand (cosmetic tier_id); the Mamba Hierarchy supplies its own 4-tier metadata
   // on its page. Skip the tiers upsert for both so neither clobbers MJ's rows.
   if (!isKobe && !isMamba) {
     const tierRows = TIERS.map((t) => ({
@@ -95,7 +95,7 @@ async function main() {
   let preserved = 0;
 
   const cardRows = cards.map((c: SeedCard, i: number) => {
-    const slug = cardSlug(c, i, slugPrefix);
+    const slug = c.slug ?? cardSlug(c, i, slugPrefix);
     const prev = imageBySlug.get(slug);
     const image_url = c.image_url ?? prev?.image_url ?? null;
     const image_source = c.image_source ?? prev?.image_source ?? null;
@@ -128,6 +128,16 @@ async function main() {
       if (error) throw error;
     }
     console.log(`✓ cards: ${cardRows.length}${preserved ? ` (kept ${preserved} existing image link${preserved === 1 ? "" : "s"})` : ""}`);
+  }
+
+  // Retire Mamba cards that left the hierarchy (autographs, 1/1s, pre-NBA issues): move them
+  // to the Kobe Vault catalog rather than deleting, since holdings reference cards by id.
+  if (isMamba && RETIRED_MAMBA_SLUGS.length) {
+    const { data: moved, error } = await db
+      .from("cards").update({ catalog: "kobe-vault" })
+      .eq("catalog", "mamba-hierarchy").in("slug", RETIRED_MAMBA_SLUGS).select("slug");
+    if (error) throw error;
+    console.log(`✓ retired to kobe-vault: ${moved?.length ?? 0}`);
   }
 
   // Prices come ONLY from real eBay data (admin/fetch-ebay-*.ts + the nightly cron) —

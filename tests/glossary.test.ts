@@ -51,7 +51,8 @@ describe("glossary data", () => {
     expect(tier1).toContain("Twenty-three of these 27");
     expect(getTerm("serial-numbered-card")!.body.join(" ")).toContain("23 of the 27");
     const mamba = GUIDES.find((g) => g.slug === "black-mamba-tier-kobe-grails")!.body.join(" ");
-    expect(mamba).toContain("/100");
-    expect(getTerm("autograph-card")!.body.join(" ")).toContain("/100");
+    expect(mamba).toContain("17 in Black Mamba");
+    expect(getTerm("refractor")!.links?.[0].label).toContain("17 grails");
+    expect(getTerm("card-hierarchy")?.body.join(" ") ?? "").toContain("141 cards in four tiers");
   });
 });

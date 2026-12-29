@@ -3,13 +3,13 @@ import { badgeImageUrl, embedSnippets, isSafeUsername, pickBadgeCatalog } from "
 
 const cats = [
   { catalog: "mj-hierarchy", owned_cards: 84, total_cards: 378 },
-  { catalog: "mamba-hierarchy", owned_cards: 10, total_cards: 75 },
+  { catalog: "mamba-hierarchy", owned_cards: 10, total_cards: 141 },
   { catalog: "clemente-vault", owned_cards: 0, total_cards: 256 },
 ];
 
 describe("pickBadgeCatalog", () => {
   it("uses the requested catalog when the collector has progress in it", () => {
-    expect(pickBadgeCatalog(cats, "mamba-hierarchy")).toMatchObject({ catalog: "mamba-hierarchy", owned: 10, total: 75, pct: 13 });
+    expect(pickBadgeCatalog(cats, "mamba-hierarchy")).toMatchObject({ catalog: "mamba-hierarchy", owned: 10, total: 141, pct: 7 });
   });
   it("falls back to the catalog with the most owned cards", () => {
     expect(pickBadgeCatalog(cats)?.catalog).toBe("mj-hierarchy");
