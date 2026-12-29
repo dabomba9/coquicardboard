@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCardBySlugCached, getCardPricesCached, getPriceCheckCached, getMyWantCardIds, getPriceHistoryCached, getCardOwnerCount, getRelatedCardsCached, getRelatedVaultCards, getMyHoldingsForCard } from "@/lib/queries";
+import { getCardBySlugCached, getCardPricesCached, getPriceCheckCached, getMyWantCardIds, getPriceHistoryCached, getCardOwnerCount, getRelatedCardsCached, getRelatedVaultCards, getSameYearVaultCards, getMyHoldingsForCard } from "@/lib/queries";
 import { priceStats, recentChange, ageLabel } from "@/lib/card-stats";
 import { ebaySearchUrl, ebaySoldUrl, sportsCardsProUrl, outboundRel } from "@/lib/affiliate";
 import { isRealPriceSource } from "@/lib/prices";
@@ -49,7 +49,7 @@ import { PriceChart } from "@/components/price-chart";
 import { RefreshPriceButton } from "@/components/refresh-price-button";
 import { Badge, Button, Panel } from "@/components/ui/primitives";
 import { cn, formatUsd, gradeLabel, TIER_COLORS } from "@/lib/utils";
-import type { CardPrice } from "@/lib/types";
+import type { CardPrice, CardWithSet } from "@/lib/types";
 
 export async function CardDetailView({ slug, user }: { slug: string; user: ViewUser }) {
   const card = await getCardBySlugCached(slug);
@@ -65,7 +65,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
   const attr = (k: string) => (typeof attrs[k] === "string" ? (attrs[k] as string) : null);
   const manufacturer = attr("manufacturer");
 
-  const [allPrices, history, wantIds, ownerCount, relatedInfo, myHoldings, lastChecked] = await Promise.all([
+  const [allPrices, history, wantIds, ownerCount, relatedInfo, myHoldings, lastChecked, sameYearAll] = await Promise.all([
     getCardPricesCached(card.id),
     getPriceHistoryCached(card.id),
     user ? getMyWantCardIds() : Promise.resolve(new Set<string>()),
@@ -75,11 +75,16 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
       : (card.set_id ? getRelatedCardsCached(card.set_id, card.id) : Promise.resolve([])).then((related) => ({ related, setName: card.sets?.name ?? null, setCount: 0 })),
     user ? getMyHoldingsForCard(card.id) : Promise.resolve([]),
     getPriceCheckCached(card.id),
+    isVault && card.year != null ? getSameYearVaultCards(card.catalog, card.year) : Promise.resolve([] as CardWithSet[]),
   ]);
   // Only show REAL marketplace prices (eBay). Drops sentinel 'none' rows and any
   // fabricated/estimated rows, so values are always trustworthy.
   const prices = allPrices.filter((p) => p.median_cents != null && isRealPriceSource(p.source));
   const { related, setName, setCount } = relatedInfo;
+  // Same-year strip: skip this card and anything the set strip already shows.
+  const shownIds = new Set([card.id, ...related.map((r) => r.id)]);
+  const sameYear = sameYearAll.filter((c) => !shownIds.has(c.id)).slice(0, 12);
+  const vaultPath = isKobeVault ? "/kobe-vault" : isClementeVault ? "/clemente-vault" : isKillebrewVault ? "/killebrew-vault" : "/vault";
 
   const backImage = attr("backImage");
   const psaPopReport = attr("psaPopReport");
@@ -383,6 +388,21 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
             ) : isVault ? (setCount > 1 && setName ? setName : (manufacturer ?? "the Vault")) : (card.sets?.name ?? "this set")}</h2>
           <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
             {related.map((r) => (
+              <Link key={r.id} href={`/cards/${r.slug}`} className="group">
+                <CardThumb card={r} placeholderArt={legendArt} className="transition-transform group-hover:-translate-y-1" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {sameYear.length >= 3 && card.year != null && (
+        <section className="mt-8">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wide">More from {card.year}</h2>
+            <Link href={`${vaultPath}?year=${card.year}`} className="text-xs text-accent underline underline-offset-2 hover:no-underline">See all {card.year} cards →</Link>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {sameYear.map((r) => (
               <Link key={r.id} href={`/cards/${r.slug}`} className="group">
                 <CardThumb card={r} placeholderArt={legendArt} className="transition-transform group-hover:-translate-y-1" />
               </Link>

@@ -340,6 +340,26 @@ const getVaultManufacturerCards = unstable_cache(
   { revalidate: 3600, tags: ["catalog"] }
 );
 
+// Other cards printed the same year in a vault, pictured ones first — the card page's
+// second "More from <year>" strip. Keyed by (catalog, year): one small query per
+// year per 6h, shared by every card page of that year.
+export const getSameYearVaultCards = unstable_cache(
+  async (catalog: string, year: number): Promise<CardWithSet[]> => {
+    const { data } = await createAdminClient()
+      .from("cards")
+      .select("*, sets(*)")
+      .eq("catalog", catalog)
+      .eq("year", year)
+      .order("rarity_rank")
+      .limit(120);
+    const rows = (data as CardWithSet[]) ?? [];
+    // Pictured cards first (stable within each group), so the strip isn't all placeholders.
+    return [...rows.filter((c) => c.image_url), ...rows.filter((c) => !c.image_url)];
+  },
+  ["vault-same-year-cards"],
+  { revalidate: 21600, tags: ["catalog"] }
+);
+
 /**
  * Related cards for a vault card page: others from the same set first, then the
  * same manufacturer's nearest years. Also returns how many cards the vault holds
