@@ -46,6 +46,7 @@ import { ShareButton } from "@/components/share-button";
 import { EbayLink } from "@/components/ebay-link";
 import { StickyActionBar } from "@/components/sticky-action-bar";
 import { CompareButton, CompareTray } from "@/components/compare";
+import { TiltCard } from "@/components/tilt-card";
 import { PriceChart } from "@/components/price-chart";
 import { RefreshPriceButton } from "@/components/refresh-price-button";
 import { Badge, Button, Panel } from "@/components/ui/primitives";
@@ -185,11 +186,11 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
 
       <div className="mt-4 grid gap-8 sm:grid-cols-[280px_1fr]">
         <div className="space-y-3">
-          <div className={cn("relative overflow-hidden rounded-md border border-border/50 bg-card p-1", foilClass)} style={tierStyle}>
+          <TiltCard className={cn("relative overflow-hidden rounded-md border border-border/50 bg-card p-1", foilClass)} style={tierStyle}>
             <CardLightbox imageUrl={card.image_url} alt={card.name}>
               <CardThumb card={card} full priority placeholderArt={legendArt} className="w-full !border-0 !shadow-none" />
             </CardLightbox>
-          </div>
+          </TiltCard>
           {backImage && (
             <div>
               <div className="relative overflow-hidden rounded-md border border-border/50 bg-card p-1">

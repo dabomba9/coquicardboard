@@ -665,3 +665,37 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
     animation: none !important;
   }
 }
+
+/* Card tilt + banded pixel glare (see components/tilt-card.tsx). */
+.tilt-card {
+  --tx: 0;
+  --ty: 0;
+  --gx: 50%;
+  transform: perspective(800px) rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 7deg));
+  transition-property: transform;
+  will-change: transform;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  /* two hard-edged bands (no smooth gradient) that slide with the pointer */
+  background: linear-gradient(
+    115deg,
+    transparent calc(var(--gx) - 26%),
+    rgba(255, 255, 255, 0.22) calc(var(--gx) - 26%),
+    rgba(255, 255, 255, 0.22) calc(var(--gx) - 14%),
+    transparent calc(var(--gx) - 14%),
+    transparent calc(var(--gx) - 8%),
+    rgba(255, 255, 255, 0.12) calc(var(--gx) - 8%),
+    rgba(255, 255, 255, 0.12) calc(var(--gx) + 2%),
+    transparent calc(var(--gx) + 2%)
+  );
+  transition-property: opacity;
+}
+.tilt-card[data-tilt="on"] .tilt-glare { opacity: 1; }
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .tilt-card { transform: none !important; }
+  .tilt-glare { display: none; }
+}
