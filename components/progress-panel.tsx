@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { allTrophies, levelFor, newlyEarned, type Trophy } from "@/lib/progress";
+import { allTrophies, levelFor, newlyEarned, streakTrophies, type Trophy } from "@/lib/progress";
+import { useStreak } from "@/components/streak-store";
 import { playFanfare, playLevelUp } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +13,11 @@ const SEGMENTS = 20;
 export function ProgressPanel({ owned, variety, storageKey }: { owned: number; variety: Trophy[]; storageKey: string }) {
   const [open, setOpen] = useState(false);
   const lv = levelFor(owned);
-  const trophies = useMemo(() => allTrophies(owned, variety), [owned, variety]);
+  // Streak trophies come from this browser's visit streak; the home page announces them itself.
+  const streak = useStreak();
+  const earnedTrophies = useMemo(() => allTrophies(owned, variety), [owned, variety]);
+  const trophies = useMemo(() => [...earnedTrophies, ...streakTrophies(streak?.best ?? 0)], [earnedTrophies, streak]);
+  const firstRun = useRef(true);
   const earned = trophies.filter((t) => t.done).length;
   const filled = Math.round(lv.pct * SEGMENTS);
 
@@ -26,17 +31,28 @@ export function ProgressPanel({ owned, variety, storageKey }: { owned: number; v
       seen = raw ? (JSON.parse(raw) as string[]) : null;
     } catch { seen = null; }
     const levelIds = Array.from({ length: lv.level }, (_, i) => `level-${i + 1}`);
-    const doneIds = trophies.filter((t) => t.done).map((t) => t.id);
+    const doneIds = earnedTrophies.filter((t) => t.done).map((t) => t.id);
     if (seen !== null) {
-      const fresh = newlyEarned(trophies, seen);
+      const fresh = newlyEarned(earnedTrophies, seen);
       const newLevel = !seen.includes(`level-${lv.level}`);
-      if (newLevel) toast.success(`LEVEL UP! Lv ${lv.level} · ${lv.title}`);
-      fresh.slice(0, 3).forEach((t) => toast.success(`${t.icon} Trophy unlocked: ${t.name}`, { description: t.desc }));
-      if (newLevel) playLevelUp();
-      else if (fresh.length) playFanfare();
+      // On the first run (page load) this effect fires before the page-level <Toaster> has
+      // subscribed, and a toast sent that early is dropped, so wait a beat. Later runs (a card was
+      // just added) go straight out. No cleanup: the seen-list below is already written, so a
+      // cancelled toast would never be re-sent (React's dev double-run would cancel it).
+      const announce = () => {
+        if (newLevel) toast.success(`LEVEL UP! Lv ${lv.level} · ${lv.title}`);
+        fresh.slice(0, 3).forEach((t) => toast.success(`${t.icon} Trophy unlocked: ${t.name}`, { description: t.desc }));
+        if (newLevel) playLevelUp();
+        else if (fresh.length) playFanfare();
+      };
+      if (newLevel || fresh.length) {
+        if (firstRun.current) window.setTimeout(announce, 700);
+        else announce();
+      }
     }
+    firstRun.current = false;
     try { window.localStorage.setItem(key, JSON.stringify([...levelIds, ...doneIds])); } catch {}
-  }, [trophies, lv.level, lv.title, storageKey]);
+  }, [earnedTrophies, lv.level, lv.title, storageKey]);
 
   return (
     <section aria-label="Your progress" className="mb-4 rounded-xl border border-border/60 bg-foreground/[0.03] p-3">

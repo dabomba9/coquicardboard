@@ -1,27 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { localDateKey, milestoneAt, parseStreak, recordVisit, STREAK_MILESTONES } from "@/lib/daily";
 import { playFanfare } from "@/lib/sfx";
-
-const KEY = "cc-streak";
-const listeners = new Set<() => void>();
-const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };
-const readRaw = () => { try { return window.localStorage.getItem(KEY); } catch { return null; } };
+import { readStreakRaw, useStreak, writeStreak } from "@/components/streak-store";
 
 /** Counts the days in a row the visitor has opened the site (stored in this browser only). */
 export function StreakBadge() {
   // null on the server and during hydration, so the markup matches before the real value shows.
-  const raw = useSyncExternalStore(subscribe, readRaw, () => null);
-  const streak = useMemo(() => parseStreak(raw), [raw]);
+  const streak = useStreak();
 
   useEffect(() => {
-    const prev = parseStreak(readRaw());
+    const prev = parseStreak(readStreakRaw());
     const next = recordVisit(prev, localDateKey(new Date()));
     if (next === prev) return; // already counted today
-    try { window.localStorage.setItem(KEY, JSON.stringify(next)); } catch { return; }
-    listeners.forEach((cb) => cb());
+    if (!writeStreak(next)) return;
     // Announce a milestone only on the visit that reaches it.
     // Delayed a beat: this effect runs before the page-level <Toaster> has subscribed, and a
     // toast sent that early is dropped.

@@ -1,6 +1,8 @@
 // Levels, XP and trophies for a signed-in collector. Everything is derived from what they
 // own (no stored state): 1 card = 1 XP, trophies are computed from the catalog + owned ids.
 
+import { STREAK_MILESTONES } from "@/lib/daily";
+
 export type Level = { level: number; title: string; min: number; next: number | null; into: number; span: number; pct: number };
 export type Trophy = { id: string; name: string; desc: string; icon: string; done: boolean; have: number; need: number };
 
@@ -93,4 +95,21 @@ export function allTrophies(owned: number, variety: Trophy[]): Trophy[] {
 export function newlyEarned(trophies: Trophy[], seen: string[] | null): Trophy[] {
   if (seen === null) return [];
   return trophies.filter((t) => t.done && !seen.includes(t.id));
+}
+
+/**
+ * Visit-streak trophies. The streak lives in this browser (see lib/daily.ts), so these are
+ * per-device; `best` is the longest run so far. Ids start with "streak-".
+ */
+export function streakTrophies(best: number): Trophy[] {
+  const b = Math.max(0, Math.floor(best));
+  return STREAK_MILESTONES.map((m) => ({
+    id: `streak-${m.days}`,
+    name: m.name,
+    icon: m.icon,
+    desc: `Visit ${m.days} days in a row`,
+    need: m.days,
+    have: Math.min(b, m.days),
+    done: b >= m.days,
+  }));
 }

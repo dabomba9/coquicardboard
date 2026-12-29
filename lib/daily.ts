@@ -59,7 +59,7 @@ export const STREAK_MILESTONES: { days: number; name: string; icon: string }[] =
   { days: 3, name: "Hat Trick", icon: "🎩" },
   { days: 7, name: "Full Week", icon: "📅" },
   { days: 30, name: "Iron Man", icon: "🏅" },
-  { days: 100, name: "Century Club", icon: "💯" },
+  { days: 100, name: "Marathon", icon: "🏃" },
 ];
 
 /** The milestone reached exactly by this streak length, if any (so each is announced once). */

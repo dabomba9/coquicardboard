@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allTrophies, countTrophies, levelFor, newlyEarned, varietyTrophies } from "@/lib/progress";
+import { allTrophies, countTrophies, levelFor, newlyEarned, streakTrophies, varietyTrophies } from "@/lib/progress";
 
 const row = (id: string, year: number, manufacturer: string, cardType = "Base") => ({ id, year, attributes: { manufacturer, cardType } });
 
@@ -59,5 +59,24 @@ describe("newlyEarned", () => {
   it("reports only unseen earned trophies", () => {
     expect(newlyEarned(t, ["first-card"]).map((x) => x.id)).toEqual(["ten"]);
     expect(newlyEarned(t, ["first-card", "ten"])).toEqual([]);
+  });
+});
+
+describe("streakTrophies", () => {
+  it("unlocks by the best streak and shows progress toward the next", () => {
+    const t = streakTrophies(5);
+    expect(t.map((x) => [x.id, x.done])).toEqual([["streak-3", true], ["streak-7", false], ["streak-30", false], ["streak-100", false]]);
+    expect(t[1]).toMatchObject({ have: 5, need: 7 });
+    expect(t[0]).toMatchObject({ have: 3, need: 3 });
+  });
+  it("is all locked with no streak, and clamps junk input", () => {
+    expect(streakTrophies(0).every((x) => !x.done && x.have === 0)).toBe(true);
+    expect(streakTrophies(-4).every((x) => !x.done)).toBe(true);
+    expect(streakTrophies(250).every((x) => x.done)).toBe(true);
+  });
+  it("doesn't reuse a card-count trophy's name or id", () => {
+    const all = [...countTrophies(0), ...streakTrophies(0)];
+    expect(new Set(all.map((x) => x.name)).size).toBe(all.length);
+    expect(new Set(all.map((x) => x.id)).size).toBe(all.length);
   });
 });
