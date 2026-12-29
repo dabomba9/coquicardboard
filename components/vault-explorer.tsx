@@ -7,6 +7,7 @@ import { Search, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardThumb } from "@/components/card-thumb";
 import { SavedViews } from "@/components/saved-views";
+import { CompareToggle, CompareTray } from "@/components/compare";
 import { ShareProgressButton } from "@/components/share-progress-button";
 import { shareSummary } from "@/lib/share-summary";
 import { WantHeart } from "@/components/want-heart";
@@ -329,8 +330,9 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
                   {owned && (
                     <span className="pointer-events-none absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-black"><Check size={12} /></span>
                   )}
+                  <CompareToggle slug={c.slug} name={c.name ?? "this card"} className="absolute left-1 top-1" />
                   {c.forTrade && (
-                    <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-accent px-1.5 text-[9px] font-bold uppercase text-black">T</span>
+                    <span className="pointer-events-none absolute left-9 top-1.5 rounded-full bg-accent px-1.5 text-[9px] font-bold uppercase text-black">T</span>
                   )}
                   {!owned && (
                     <button
@@ -390,6 +392,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
           )}
         </>
       )}
+      <CompareTray />
     </div>
   );
 }
