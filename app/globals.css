@@ -751,3 +751,46 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 @media (prefers-reduced-motion: reduce) {
   .pixel-burst { display: none; }
 }
+
+/* =========================================================================
+   Retro palettes — chosen from the theme menu, applied as <html data-palette="…">
+   on top of light/dark. They override the same variables, so everything follows.
+   ========================================================================= */
+
+/* Amber terminal: warm phosphor on near-black. Runs on the dark mode. */
+[data-palette="amber"] {
+  --background: #120a00;
+  --foreground: #ffc04d;
+  --muted: #c28a2e;
+  --card: #1c1100;
+  --elevated: #261700;
+  --border: #8a5a14;
+  --border-light: #b57a22;
+  --border-shadow: #000000;
+  --accent: #ffb000;
+  --ring: #ffb000;
+  --gold: #ffd166;
+  --shadow-ink: #000000;
+  --chart-grid: #2e1c04;
+  --chart-axis: #c28a2e;
+}
+
+/* Game Boy: dark olive ink on pale green. Runs on the light mode. */
+[data-palette="gameboy"] {
+  --background: #c9d6a3;
+  --foreground: #0f380f;
+  --muted: #3d5a26;
+  --card: #d8e3b6;
+  --elevated: #e3ecc6;
+  --border: #306230;
+  --border-light: #e8f0c8;
+  --border-shadow: #0f380f;
+  --accent: #306230;
+  --ring: #306230;
+  --gold: #5a6b12;
+  --shadow-ink: #8bac0f;
+  --chart-grid: #b3c488;
+  --chart-axis: #3d5a26;
+}
+/* Buttons hard-code black text on the accent; black on this dark green is too low-contrast. */
+[data-palette="gameboy"] .bg-accent.text-black { color: #e8f0c8; }

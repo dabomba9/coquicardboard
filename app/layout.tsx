@@ -59,7 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* Flags a visitor who has a session cookie before first paint, so the cached
             "Sign in" button can be hidden instead of flashing for signed-in users. */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(/(?:^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.dataset.session="1"}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{if(/(?:^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.dataset.session="1"}catch(e){}try{var p=localStorage.getItem("cc-palette");if(p==="amber"||p==="gameboy")document.documentElement.dataset.palette=p}catch(e){}` }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
         <Providers>
@@ -71,6 +71,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             theme="system"
             position="bottom-right"
             closeButton
+            // Follow the site palette (incl. amber / Game Boy) instead of the OS light/dark.
+            style={{ "--normal-bg": "var(--card)", "--normal-text": "var(--foreground)", "--normal-border": "var(--border)" } as React.CSSProperties}
             toastOptions={{ className: "rounded-xl border border-border/50" }}
           />
           {/* Global CRT / scanline overlay — sits above content, never blocks clicks. */}
