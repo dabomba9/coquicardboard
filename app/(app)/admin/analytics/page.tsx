@@ -149,6 +149,9 @@ function Dashboard({ s }: { s: AnalyticsSummary }) {
           }))}
         />
         <TopCards cards={s.topCards} />
+        <BarList title="New vs returning" valueLabel="Visitors" rows={s.visitorTypes.map((x) => ({ label: x.type === "new" ? "New" : x.type === "returning" ? "Returning" : x.type, value: x.users }))} />
+        <BarList title="Devices" valueLabel="Visitors" rows={s.devices.map((x) => ({ label: x.device.charAt(0).toUpperCase() + x.device.slice(1), value: x.users }))} />
+        <BarList title="First page visitors see" valueLabel="Sessions" mono rows={s.landingPages.map((x) => ({ label: x.path, value: x.sessions }))} />
         <BarList title="What people search for" valueLabel="Searches" rows={s.searches.top.map((x) => ({ label: x.term, value: x.count }))} />
         <BarList title="Searches with no results" valueLabel="Searches" rows={s.searches.noResults.map((x) => ({ label: x.term, value: x.count }))} />
         <BarList title="Top pages" valueLabel="Views" mono rows={s.pages.map((p) => ({ label: p.path, value: p.views }))} />

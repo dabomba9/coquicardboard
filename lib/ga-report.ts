@@ -20,6 +20,9 @@ export type AnalyticsSummary = {
   countries: { country: string; users: number }[];
   sections: { section: string; views: number; users: number }[];
   catalogs: CatalogRow[];
+  visitorTypes: { type: string; users: number }[];
+  devices: { device: string; users: number }[];
+  landingPages: { path: string; sessions: number }[];
   topCards: { slug: string; name: string; setName: string | null; views: number; clicks: number }[];
   searches: { top: { term: string; count: number }[]; noResults: { term: string; count: number }[] };
   ebay: { clicks: number; prevClicks: number; change: number | null; cardViews: number; clickRate: number | null };
@@ -105,10 +108,12 @@ async function accessToken(c: GaConfig): Promise<string> {
   return j.access_token;
 }
 
-export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<AnalyticsSummary> {
+/** `endDaysAgo: 1` reports whole days only, ending yesterday (used by the weekly email). */
+export async function getAnalyticsSummary(c: GaConfig, days: number, { endDaysAgo = 0 } = {}): Promise<AnalyticsSummary> {
   const token = await accessToken(c);
-  const range = { startDate: `${days}daysAgo`, endDate: "today" };
-  const prev = { startDate: `${days * 2}daysAgo`, endDate: `${days + 1}daysAgo` };
+  // Both periods are exactly `days` long, so the comparison is like for like.
+  const range = { startDate: `${days - 1 + endDaysAgo}daysAgo`, endDate: `${endDaysAgo}daysAgo` };
+  const prev = { startDate: `${days * 2 - 1 + endDaysAgo}daysAgo`, endDate: `${days + endDaysAgo}daysAgo` };
   const desc = (name: string) => [{ metric: { metricName: name }, desc: true }];
 
   const body = {
@@ -153,6 +158,21 @@ export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<An
     cache: "no-store",
   });
   const reports2 = res2.ok ? ((await res2.json()) as { reports: GaReport[] }).reports : [];
+  // Third batch: who visits and where they arrive. A failure here only empties these panels.
+  const res3 = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${c.propertyId}:batchRunReports`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      requests: [
+        { dateRanges: [range], dimensions: [{ name: "newVsReturning" }], metrics: [{ name: "activeUsers" }], orderBys: desc("activeUsers") },
+        { dateRanges: [range], dimensions: [{ name: "deviceCategory" }], metrics: [{ name: "activeUsers" }], orderBys: desc("activeUsers") },
+        { dateRanges: [range], dimensions: [{ name: "landingPage" }], metrics: [{ name: "sessions" }], orderBys: desc("sessions"), limit: 10 },
+      ],
+    }),
+    cache: "no-store",
+  });
+  const reports3 = res3.ok ? ((await res3.json()) as { reports: GaReport[] }).reports : [];
+  const named = (report: GaReport | undefined) => parseRows(report).filter((r) => r.dims[0] && r.dims[0] !== "(not set)");
   const periodPages = mergePeriods(parseRows(reports2[0]));
   const clicks = clicksBySlug(parseRows(reports2[1]));
   const clickTotals = parseRows(reports2[2]);
@@ -191,6 +211,9 @@ export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<An
     countries: parseRows(reports[4]).map((r) => ({ country: r.dims[0], users: r.mets[0] })),
     sections: groupBySection(pages),
     catalogs: compareCatalogs(periodPages),
+    visitorTypes: named(reports3[0]).map((r) => ({ type: r.dims[0], users: r.mets[0] })),
+    devices: named(reports3[1]).map((r) => ({ device: r.dims[0], users: r.mets[0] })),
+    landingPages: named(reports3[2]).map((r) => ({ path: r.dims[0], sessions: r.mets[0] })),
     searches: {
       top: parseRows(reports2[3]).filter((r) => r.dims[0] && r.dims[0] !== "(not set)").map((r) => ({ term: r.dims[0], count: r.mets[0] })),
       noResults: parseRows(reports2[4]).filter((r) => r.dims[0] && r.dims[0] !== "(not set)").map((r) => ({ term: r.dims[0], count: r.mets[0] })),
