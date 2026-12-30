@@ -15,6 +15,7 @@ import { BarList } from "@/components/analytics/bar-list";
 import { Sparkline } from "@/components/analytics/sparkline";
 import { Accounts, Actions, GoogleSearch } from "@/components/analytics/engagement";
 import { LinkBuilder } from "@/components/analytics/link-builder";
+import { IgnoreDevice } from "@/components/analytics/ignore-device";
 import { getEngagement } from "@/lib/ga-events";
 import { getSearchTerms } from "@/lib/search-console";
 
@@ -75,6 +76,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
         </div>
       </div>
 
+      <IgnoreDevice />
       {!cfg.ok && <SetupNotice missing={cfg.missing} />}
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm">{error}</p>}
       {summary && <Dashboard s={summary} />}

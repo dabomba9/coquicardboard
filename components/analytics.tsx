@@ -4,6 +4,8 @@ import Script from "next/script";
 // project's Measurement ID — but only in production builds, so it stays OFF in local
 // dev and never pollutes analytics with dev traffic. Disclosed in the Privacy Policy.
 const DEFAULT_GA_ID = "G-BCE0D60Z4M";
+/** localStorage flag set from /admin/analytics so the owner's own visits aren't counted. */
+export const IGNORE_KEY = "cc-no-analytics";
 
 /** Fire a GA4 custom event from any client component. No-ops when GA isn't loaded. */
 export function trackEvent(name: string, params?: Record<string, string | number | boolean>) {
@@ -37,6 +39,7 @@ export function Analytics() {
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          try{if(localStorage.getItem('${IGNORE_KEY}')==='1')window['ga-disable-${gaId}']=true}catch(e){}
           gtag('js', new Date());
           gtag('config', '${gaId}');
         `}
