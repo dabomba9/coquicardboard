@@ -107,19 +107,19 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "black-mamba-tier-kobe-grails",
-    title: "The Black Mamba tier: Kobe Bryant's 17 grails, and why eight come from his rookie season",
+    title: "The Black Mamba tier: Kobe Bryant's 22 grails, and why ten come from his rookie season",
     excerpt:
       "The top of the Mamba Hierarchy is his rookie year, the premium inserts that followed it and a few modern Prizm golds.",
     date: "2026-10-18",
     body: [
-      "The Mamba Hierarchy ranks 141 Kobe Bryant cards into four tiers: 17 in Black Mamba, 24 in Mamba Mentality, 39 in Purple & Gold and 61 in Foundation. There is no published Kobe hierarchy to follow, so this one is our own curation, built the way the Michael Jordan Hierarchy is: no autographs, no one-of-ones, and tiers set by what top-grade copies actually sell for. The tiers are a judgment call. The patterns inside them are not.",
-      "Eight of the 17 Black Mamba cards come from a single season, 1996–97, his rookie year. That list reads like a tour of the era's premium products: the Topps Chrome Refractor #138, the Bowman's Best Atomic Refractor, the Finest Bronze Refractor and Gold Refractor, the Flair Showcase Legacy Collection Row 0, the SkyBox Z-Force Zebut Z-peat, the Ultra Gold Medallion and the E-X2000 Credentials.",
-      "Six more come from the next two seasons, when serial numbering took over. From 1997–98 there are three Metal Universe Precious Metal Gems parallels, numbered /10, /90 and /50 for the Championship version, and the E-X2001 Essential Credentials Now at /8 and Future at /73. The 1998–99 SkyBox Molten Metal Fusion Titanium, at /40, makes the sixth.",
-      "The last three are modern: the 2008–09 Topps Chrome Gold Refractor at /50 and the Panini Prizm Gold parallels from 2013–14 and 2015–16, each numbered /10. Almost nothing sits between 1999 and 2008, the seasons that include his five championships. The weighting holds across the whole hierarchy: 86 of its 141 cards are from 1996. The top of the Kobe market is his first three seasons, not the years he was winning titles.",
+      "The Mamba Hierarchy ranks 163 Kobe Bryant cards into four tiers: 22 in Black Mamba, 54 in Mamba Mentality, 53 in Purple & Gold and 34 in Foundation. There is no published Kobe hierarchy to follow, so this one is our own curation, built the way the Michael Jordan Hierarchy is: no autographs, no one-of-ones, and tiers set by what PSA 10 copies actually sell for. The tiers are a judgment call. The patterns inside them are not.",
+      "Ten of the 22 Black Mamba cards come from a single season, 1996–97, his rookie year. That list reads like a tour of the era's premium products: the Topps Chrome Refractor #138, the Bowman's Best Atomic Refractor, the Finest Bronze Refractor and Gold Refractor, the Flair Showcase Legacy Collection Row 0, the SkyBox Z-Force Zebut Z-peat, the Ultra Gold Medallion and Platinum Medallion, the SkyBox Premium Star Rubies and the E-X2000 Credentials.",
+      "Eight more come from the next two seasons, when serial numbering took over. From 1997–98 there are six: three Metal Universe Precious Metal Gems parallels, numbered /10, /90 and /50 for the Championship version, the E-X2001 Essential Credentials Now at /8 and Future at /73, and the E-X2001 Jambalaya. From 1998–99 there are two: the SkyBox Molten Metal Fusion Titanium at /40 and the SkyBox Thunder Noyz Boyz.",
+      "The last four are modern: the 2008–09 Topps Chrome Gold Refractor at /50, the Panini Prizm Gold parallels from 2013–14 and 2015–16, each numbered /10, and the 2018 Panini Kaboom! Gold at /10. Almost nothing sits between 1999 and 2008, the seasons that include his five championships. The weighting holds across the whole hierarchy: 86 of its 163 cards are from 1996. The top of the Kobe market is his first three seasons, not the years he was winning titles.",
       "That is the opposite of the Jordan picture. The top tier of the MJ Hierarchy is concentrated in 1996–98, near the end of his career, when serial numbering and short-print inserts took over. Kobe's rookie season landed in exactly that same window. His first cards were printed in the middle of the premium-insert era, and the hierarchy reflects it.",
     ],
     cardList: {
-      heading: "All 17 Black Mamba cards",
+      heading: "All 22 Black Mamba cards",
       catalog: "mamba-hierarchy",
       tier: 1,
     },

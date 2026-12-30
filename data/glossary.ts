@@ -78,7 +78,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       "Brand-specific names matter when you search. The Bowman's Best Atomic Refractor and the Finest Bronze Refractor are both in Kobe Bryant's 1996–97 rookie-year Black Mamba tier on this site, and Topps Chrome has both a base card and a Refractor of the same design.",
     ],
     related: ["parallel", "serial-numbered-card", "rookie-card"],
-    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 17 grails" }],
+    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 22 grails" }],
   },
   {
     slug: "serial-numbered-card",
@@ -104,7 +104,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       "An example is the Upper Deck Exquisite Logoman dual autograph of Kobe Bryant and Magic Johnson, which is numbered 1/1. This site's hierarchies leave one-of-ones out, because with no market of comparable copies they cannot be ranked by price.",
     ],
     related: ["serial-numbered-card", "autograph-card", "parallel"],
-    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 17 grails" }],
+    links: [{ href: "/guides/black-mamba-tier-kobe-grails", label: "The Black Mamba tier: Kobe Bryant's 22 grails" }],
   },
   {
     slug: "short-print",
@@ -178,7 +178,7 @@ export const GLOSSARY: GlossaryTerm[] = [
       "A card hierarchy is a ranked map of a player's most important cards, sorted into tiers by rarity and significance. It helps a collector decide which cards define the hobby for that player and which to go after first.",
     body: [
       "Instead of treating every card as equal, a hierarchy puts the grails at the top and the foundational cards at the base, so progress through it is easy to measure. The concept of the Michael Jordan hierarchy comes from Cajun Cardboard.",
-      "Coqui Cardboard tracks the Michael Jordan hierarchy (378 cards in four tiers), plus a Kobe Bryant Mamba hierarchy (141 cards in four tiers). Tiering is editorial: a map for prioritizing, not a price guide.",
+      "Coqui Cardboard tracks the Michael Jordan hierarchy (378 cards in four tiers), plus a Kobe Bryant Mamba hierarchy (163 cards in four tiers). Tiering is editorial: a map for prioritizing, not a price guide.",
     ],
     related: ["rookie-card", "serial-numbered-card", "parallel"],
     links: [
