@@ -21,6 +21,7 @@ const LEGENDS: Legend[] = [
   { name: "Kobe", number: "8", team: "Lakers", img: "/legends/bryant.png", href: "/mamba-origins", live: true, accent: "#f5c542" },
   { name: "Clemente", number: "21", team: "Pirates", img: "/legends/clemente.png", href: "/clemente-vault", live: true, accent: "#e8b23a" },
   { name: "Killebrew", number: "3", team: "Twins", img: "/legends/killebrew.png", href: "/killebrew-vault", live: true, accent: "#5aa6f5" },
+  { name: "Brady", number: "12", team: "Patriots", img: "/legends/brady.png", href: "/brady-hierarchy", live: true, accent: "#4a78d8" },
 ];
 
 function SlotInner({ l, i }: { l: Legend; i: number }) {
@@ -137,7 +138,7 @@ export function LegendsHero() {
         </p>
 
         {/* character select */}
-        <div className="mx-auto mt-9 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div className="mx-auto mt-9 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
           {LEGENDS.map((l, i) =>
             l.href ? (
               <Link key={l.name} href={l.href} onMouseEnter={() => playSelect()} className="block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30">

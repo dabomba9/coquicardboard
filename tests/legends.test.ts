@@ -18,6 +18,10 @@ describe("legendArtForCatalog", () => {
     expect(legendArtForCatalog("mamba-hierarchy")).toBe(LEGEND_ART.bryant);
   });
 
+  it("maps the Brady hierarchy to Brady", () => {
+    expect(legendArtForCatalog("brady-hierarchy")).toBe(LEGEND_ART.brady);
+  });
+
   it("falls back to Jordan for unknown or missing catalogs", () => {
     expect(legendArtForCatalog(null)).toBe(LEGEND_ART.jordan);
     expect(legendArtForCatalog(undefined)).toBe(LEGEND_ART.jordan);

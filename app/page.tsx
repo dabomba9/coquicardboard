@@ -69,11 +69,11 @@ export default async function Home() {
         { n: fmt(counts.cards), l: "Cards catalogued" },
         { n: fmt(counts.pictured), l: "Cards pictured" },
         { n: fmt(counts.priced), l: "With eBay prices" },
-        { n: "4", l: "Legends" },
+        { n: "5", l: "Legends" },
       ]
     : [
         { n: "24,000+", l: "Cards catalogued" },
-        { n: "4", l: "Legends" },
+        { n: "5", l: "Legends" },
         { n: "7", l: "Catalogs" },
         { n: "eBay", l: "Real values" },
       ];

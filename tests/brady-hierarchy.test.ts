@@ -48,9 +48,9 @@ describe("Brady Hierarchy (curated)", () => {
     expect(Math.max(...years)).toBeGreaterThanOrEqual(2020);
   });
 
-  it("is registered as a catalog and searched as Tom Brady, with no borrowed legend art", () => {
+  it("is registered as a catalog and searched as Tom Brady, with his own legend art", () => {
     expect(catalogMeta("brady-hierarchy")?.href).toBe("/brady-hierarchy");
     expect(playerForCatalog("brady-hierarchy")).toBe("Tom Brady");
-    expect(legendArtForCatalog("brady-hierarchy")).toBeFalsy();
+    expect(legendArtForCatalog("brady-hierarchy")).toBe("/legends/brady.png");
   });
 });
