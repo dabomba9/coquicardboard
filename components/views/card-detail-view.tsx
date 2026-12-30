@@ -13,6 +13,7 @@ import { legendArtForCatalog } from "@/lib/legends";
 import { JsonLd } from "@/components/json-ld";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/structured-data";
 import { MAMBA_TIERS } from "@/data/mamba-hierarchy";
+import { BRADY_TIERS } from "@/data/brady-hierarchy";
 
 export async function cardMetadata(slug: string): Promise<Metadata> {
   const card = await getCardBySlugCached(slug);
@@ -64,6 +65,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
   const isKillebrewVault = card.catalog === "killebrew-vault";
   const isKobe = card.catalog === "kobe-hierarchy";
   const isMamba = card.catalog === "mamba-hierarchy";
+  const isBrady = card.catalog === "brady-hierarchy";
   const attrs = (card.attributes ?? {}) as Record<string, unknown>;
   const attr = (k: string) => (typeof attrs[k] === "string" ? (attrs[k] as string) : null);
   const manufacturer = attr("manufacturer");
@@ -135,7 +137,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
 
   const imageCredit = /^(jordan-vault|tcdb|kobe-vault)/.test(card.image_source ?? "") ? "TCDB" : null;
   const rawPrice = prices.find((p) => p.grade_key === "raw") ?? null;
-  const player = isKobeVault || isMamba || isKobe ? "Kobe Bryant" : isClementeVault ? "Roberto Clemente" : isKillebrewVault ? "Harmon Killebrew" : "Michael Jordan";
+  const player = isBrady ? "Tom Brady" : isKobeVault || isMamba || isKobe ? "Kobe Bryant" : isClementeVault ? "Roberto Clemente" : isKillebrewVault ? "Harmon Killebrew" : "Michael Jordan";
   // Stand-in art for cards with no verified image. Related cards share this card's
   // catalog (same set or same vault), so one lookup covers all three thumbs.
   const legendArt = legendArtForCatalog(card.catalog);
@@ -155,7 +157,9 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
   const foilClass = isVault ? "" :
     card.tier_id === 1 ? "foil foil--strong" : card.tier_id === 2 ? "foil" : card.tier_id === 3 ? "foil foil--soft" : "";
   const tierStyle = (isVault ? {} : { ["--border" as string]: `var(--tier-${card.tier_id})` }) as React.CSSProperties;
-  const tierName = isMamba
+  const tierName = isBrady
+    ? (BRADY_TIERS.find((t) => t.id === card.tier_id)?.name ?? "")
+    : isMamba
     ? (MAMBA_TIERS.find((t) => t.id === card.tier_id)?.name ?? "")
     : card.tier_id ? (["Legendary", "Epic", "Rare", "Common"][card.tier_id - 1] ?? "Common") : "";
 
@@ -169,7 +173,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
     cardType,
     printRun: card.print_run ?? printRunFromName(card.name),
     player,
-    catalogLabel: isVault || isKobe || isMamba ? catalogLabel(card.catalog) : "MJ Hierarchy",
+    catalogLabel: isVault || isKobe || isMamba || isBrady ? catalogLabel(card.catalog) : "MJ Hierarchy",
     setCount,
     tierName: isVault || isKobe ? null : tierName || null,
     hasBack: !!backImage,
@@ -187,7 +191,7 @@ export async function CardDetailView({ slug, user }: { slug: string; user: ViewU
     <div className="mx-auto max-w-4xl px-4 py-10">
       <JsonLd data={productJsonLd({ name: card.name, slug: card.slug, description: ldDescription, image: card.image_url, brand: manufacturer ?? card.sets?.name ?? null, pricesUsd, offerUrl: ebayUrl })} />
       <JsonLd data={breadcrumbJsonLd({ name: card.name, slug: card.slug, catalog: card.catalog })} />
-      <Link href={isKobeVault ? "/kobe-vault" : isClementeVault ? "/clemente-vault" : isKillebrewVault ? "/killebrew-vault" : isVault ? "/vault" : isMamba ? "/mamba-hierarchy" : isKobe ? "/mamba-origins" : "/mj-hierarchy"} className="text-[11px] uppercase tracking-wide text-muted hover:text-foreground">← {isKobeVault ? "Kobe Vault" : isClementeVault ? "Clemente Vault" : isKillebrewVault ? "Killebrew Vault" : isVault ? "Jordan Vault" : isMamba ? "Mamba Hierarchy" : isKobe ? "Mamba Origins" : "Hierarchy"}</Link>
+      <Link href={isKobeVault ? "/kobe-vault" : isClementeVault ? "/clemente-vault" : isKillebrewVault ? "/killebrew-vault" : isVault ? "/vault" : isMamba ? "/mamba-hierarchy" : isBrady ? "/brady-hierarchy" : isKobe ? "/mamba-origins" : "/mj-hierarchy"} className="text-[11px] uppercase tracking-wide text-muted hover:text-foreground">← {isKobeVault ? "Kobe Vault" : isClementeVault ? "Clemente Vault" : isKillebrewVault ? "Killebrew Vault" : isVault ? "Jordan Vault" : isMamba ? "Mamba Hierarchy" : isBrady ? "Brady Hierarchy" : isKobe ? "Mamba Origins" : "Hierarchy"}</Link>
 
       <div className="mt-4 grid gap-8 sm:grid-cols-[280px_1fr]">
         <div className="space-y-3">

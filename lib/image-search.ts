@@ -14,6 +14,7 @@ export function activeProvider(): string {
 // Maps a catalog to the player whose name should prefix image/price searches.
 export function playerForCatalog(catalog: string | null | undefined): string {
   if (catalog?.startsWith("kobe") || catalog === "mamba-hierarchy") return "Kobe Bryant";
+  if (catalog === "brady-hierarchy") return "Tom Brady";
   if (catalog?.startsWith("clemente")) return "Roberto Clemente";
   if (catalog?.startsWith("killebrew")) return "Harmon Killebrew";
   return "Michael Jordan";

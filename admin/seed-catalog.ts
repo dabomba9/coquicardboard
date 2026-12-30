@@ -14,6 +14,7 @@ import { TIERS, cardSlug, type SeedCard } from "../data/catalog";
 import { loadChecklist } from "../data/checklist";
 import { loadKobeChecklist } from "../data/kobe-checklist";
 import { loadMambaHierarchy, RETIRED_MAMBA_SLUGS } from "../data/mamba-hierarchy";
+import { loadBradyHierarchy } from "../data/brady-hierarchy";
 
 config({ path: ".env.local" });
 
@@ -21,10 +22,12 @@ config({ path: ".env.local" });
 //   npm run seed         → MJ hierarchy
 //   npm run seed:kobe    → Kobe rookies (Mamba Origins)
 //   npm run seed:mamba   → Mamba Hierarchy (curated, career-spanning, 4 tiers)
+//   npm run seed:brady   → Brady Hierarchy (curated, career-spanning, 4 tiers)
 const CATALOG = process.argv[2] ?? process.env.SEED_CATALOG ?? "mj-hierarchy";
 const isKobe = CATALOG === "kobe-hierarchy";
 const isMamba = CATALOG === "mamba-hierarchy";
-const slugPrefix = isMamba ? "mamba" : isKobe ? "kobe" : "";
+const isBrady = CATALOG === "brady-hierarchy";
+const slugPrefix = isMamba ? "mamba" : isBrady ? "brady" : isKobe ? "kobe" : "";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -42,13 +45,13 @@ function slugify(s: string): string {
 
 async function main() {
   console.log(`Seeding catalog: ${CATALOG}`);
-  const cards = isMamba ? loadMambaHierarchy() : isKobe ? loadKobeChecklist() : loadChecklist();
+  const cards = isBrady ? loadBradyHierarchy() : isMamba ? loadMambaHierarchy() : isKobe ? loadKobeChecklist() : loadChecklist();
 
   // 1. Tiers ---------------------------------------------------------------
   // Only the MJ hierarchy owns the global `tiers` table (ids 1-4). Kobe groups by
   // brand (cosmetic tier_id); the Mamba Hierarchy supplies its own 4-tier metadata
   // on its page. Skip the tiers upsert for both so neither clobbers MJ's rows.
-  if (!isKobe && !isMamba) {
+  if (!isKobe && !isMamba && !isBrady) {
     const tierRows = TIERS.map((t) => ({
       id: t.id, name: t.name, slug: t.slug, rank: t.rank,
       description: t.description, card_count: cards.filter((c) => c.tier_id === t.id).length,
@@ -74,7 +77,7 @@ async function main() {
     // brand column ("Topps Chrome"), which would overwrite MJ's correct "Topps". Same
     // rule as the tiers guard above: only the MJ hierarchy owns the shared tables, so
     // the others insert brands that are missing and leave existing rows alone.
-    const insertOnly = isKobe || isMamba;
+    const insertOnly = isKobe || isMamba || isBrady;
     const { error } = await db.from("sets").upsert(setRows, { onConflict: "slug", ignoreDuplicates: insertOnly });
     if (error) throw error;
   }

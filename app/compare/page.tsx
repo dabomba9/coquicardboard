@@ -39,7 +39,7 @@ function attr(card: CardWithSet, k: string): string | null {
 
 // Same player names the card page puts in its eBay search.
 function playerFor(catalog: string): string {
-  return /kobe|mamba/.test(catalog) ? "Kobe Bryant" : catalog === "clemente-vault" ? "Roberto Clemente" : catalog === "killebrew-vault" ? "Harmon Killebrew" : "Michael Jordan";
+  return /kobe|mamba/.test(catalog) ? "Kobe Bryant" : catalog === "brady-hierarchy" ? "Tom Brady" : catalog === "clemente-vault" ? "Roberto Clemente" : catalog === "killebrew-vault" ? "Harmon Killebrew" : "Michael Jordan";
 }
 
 const rows: { label: string; value: (c: Col) => string | null }[] = [

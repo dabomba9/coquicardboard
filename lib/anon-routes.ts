@@ -8,7 +8,7 @@ export const ANON_PREFIX = "/anon/v1";
 // Render identically for everyone, so even signed-in users can use the cached copy.
 const SHARED = [/^\/$/, /^\/guides$/, /^\/guides\/[^/]+$/, /^\/sets$/, /^\/es$/, /^\/es\/guides$/, /^\/es\/guides\/[^/]+$/, /^\/glossary$/, /^\/glossary\/[^/]+$/];
 // Personalised when signed in (owned/want state, admin tools): anonymous visitors only.
-const ANON_ONLY = [/^\/cards\/[^/]+$/, /^\/sets\/[^/]+\/[^/]+$/, /^\/(mj-hierarchy|mamba-hierarchy|mamba-origins)$/];
+const ANON_ONLY = [/^\/cards\/[^/]+$/, /^\/sets\/[^/]+\/[^/]+$/, /^\/(mj-hierarchy|mamba-hierarchy|brady-hierarchy|mamba-origins)$/];
 // Vault lists: one cached copy per filter/sort/page combination (never free-text search).
 const VAULTS = /^\/(vault|kobe-vault|clemente-vault|killebrew-vault)$/;
 

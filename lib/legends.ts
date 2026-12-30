@@ -12,7 +12,11 @@ export const LEGEND_ART = {
   killebrew: "/legends/killebrew.png",
 } as const;
 
+// Brady has no hero art yet, so his catalog gets "" (falsy, which the thumbs treat as no art) and shows the plain placeholder rather than
+// another player's sprite. Add public/legends/brady.png and a LEGEND_ART entry to change that.
+
 export function legendArtForCatalog(catalog: string | null | undefined): string {
+  if (catalog === "brady-hierarchy") return "";
   if (catalog?.startsWith("kobe") || catalog === "mamba-hierarchy") return LEGEND_ART.bryant;
   if (catalog?.startsWith("clemente")) return LEGEND_ART.clemente;
   if (catalog?.startsWith("killebrew")) return LEGEND_ART.killebrew;

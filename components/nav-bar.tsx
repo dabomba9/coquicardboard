@@ -26,6 +26,9 @@ const GROUPS: Group[] = [
     { href: "/mamba-origins", label: "Mamba Origins" },
     { href: "/kobe-vault", label: "Kobe Vault" },
   ] },
+  { label: "Football", items: [
+    { href: "/brady-hierarchy", label: "Brady Hierarchy" },
+  ] },
   { label: "Baseball", items: [
     { href: "/clemente-vault", label: "Clemente Vault" },
     { href: "/killebrew-vault", label: "Killebrew Vault" },

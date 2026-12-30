@@ -174,6 +174,7 @@ export function CommandPalette() {
                         : item.catalog === "killebrew-vault" ? "Killebrew"
                         : item.catalog === "kobe-hierarchy" ? "Mamba"
                         : item.catalog === "mamba-hierarchy" ? `Mamba T${item.tier_id}`
+                        : item.catalog === "brady-hierarchy" ? `Brady T${item.tier_id}`
                         : item.tier_id ? `Tier ${item.tier_id}` : ""}
                     </span>
                   )}

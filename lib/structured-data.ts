@@ -49,6 +49,7 @@ export function breadcrumbJsonLd(p: { name: string; slug: string; catalog: strin
     : p.catalog === "clemente-vault" ? { name: "Clemente Vault", url: `${BASE}/clemente-vault` }
     : p.catalog === "killebrew-vault" ? { name: "Killebrew Vault", url: `${BASE}/killebrew-vault` }
     : p.catalog === "kobe-hierarchy" ? { name: "Mamba Origins", url: `${BASE}/mamba-origins` }
+    : p.catalog === "brady-hierarchy" ? { name: "Brady Hierarchy", url: `${BASE}/brady-hierarchy` }
     : p.catalog === "mamba-hierarchy" ? { name: "Mamba Hierarchy", url: `${BASE}/mamba-hierarchy` }
     : { name: "MJ Hierarchy", url: `${BASE}/mj-hierarchy` };
   const catName = cat.name;

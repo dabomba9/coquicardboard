@@ -91,6 +91,7 @@ export async function GET() {
     { url: `${base}/es`, changeFrequency: "weekly", priority: 0.7, alternates: pair("/", "/es") },
     { url: `${base}/mj-hierarchy`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/mamba-hierarchy`, changeFrequency: "weekly", priority: 0.88 },
+    { url: `${base}/brady-hierarchy`, changeFrequency: "weekly", priority: 0.88 },
     { url: `${base}/mamba-origins`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/vault`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/kobe-vault`, changeFrequency: "weekly", priority: 0.8 },
