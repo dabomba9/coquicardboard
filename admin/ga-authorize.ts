@@ -26,8 +26,12 @@ server.listen(0, "127.0.0.1", () => {
     scope: "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly",
     access_type: "offline", prompt: "consent",
   });
-  console.log("Opening Google's consent screen in your browser…");
-  execFile("open", [url]);
+  // NO_OPEN=1 prints the address instead, to open in a particular browser.
+  if (process.env.NO_OPEN) console.log(url);
+  else {
+    console.log("Opening Google's consent screen in your browser…");
+    execFile("open", [url]);
+  }
 
   server.on("request", async (req, res) => {
     const code = new URL(req.url ?? "/", redirect).searchParams.get("code");
