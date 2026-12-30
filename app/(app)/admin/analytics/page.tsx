@@ -108,7 +108,7 @@ function Dashboard({ s }: { s: AnalyticsSummary }) {
         <h2 className="font-display text-sm uppercase tracking-tight">Page views per day</h2>
         <div className="mt-3 flex h-36 items-end gap-[3px]" role="img" aria-label={`Daily page views, peak ${nf.format(max)}`}>
           {s.daily.map((d) => (
-            <div key={d.date} className="group relative flex-1">
+            <div key={d.date} className="group relative flex h-full flex-1 items-end">
               <div className="w-full rounded-sm bg-accent/70 group-hover:bg-accent" style={{ height: `${Math.max(2, (d.views / max) * 100)}%` }} />
               <span className="pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-background px-2 py-1 text-[11px] shadow group-hover:block">
                 {gaDateLabel(d.date)}: {nf.format(d.views)} views · {nf.format(d.users)} visitors
