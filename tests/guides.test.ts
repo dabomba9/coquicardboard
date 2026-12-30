@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { GUIDES } from "@/data/guides";
 import { catalogMeta } from "@/lib/catalogs";
+import { loadBradyHierarchy } from "@/data/brady-hierarchy";
 import { loadMambaHierarchy } from "@/data/mamba-hierarchy";
 
 // Vault seed files and the slug prefix seed-vault.ts gives each (package.json seed:vault:*).
@@ -13,6 +14,7 @@ const VAULT_SEEDS: Record<string, { file: string; prefix: string }> = {
 };
 
 function vaultSlugs(catalog: string): Set<string> {
+  if (catalog === "brady-hierarchy") return new Set(loadBradyHierarchy().map((c) => c.slug!));
   const seed = VAULT_SEEDS[catalog];
   if (!seed) throw new Error(`no seed file mapped for ${catalog}`);
   const cards: { id: number; slug: string }[] = JSON.parse(readFileSync(seed.file, "utf8"));

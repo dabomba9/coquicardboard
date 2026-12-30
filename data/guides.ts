@@ -23,6 +23,123 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   {
+    "slug": "whats-new-december-2026",
+    "title": "What’s new on Coqui Cardboard: December 2026",
+    "excerpt": "A Tom Brady hierarchy, a reworked Mamba hierarchy, weekly price checks, side-by-side compare and a new way to tell us what’s missing.",
+    "date": "2026-12-30",
+    "body": [
+      "A lot changed this month. Here is what you can use now.",
+      "## A hierarchy for Tom Brady",
+      "99 cards in four tiers, built the same way as the Jordan and Mamba hierarchies. Every card has a picture and its own page, and you can track which ones you own or want.",
+      "## A reworked Mamba Hierarchy",
+      "Kobe’s hierarchy was re-tiered using PSA 10 sales, 22 high-value cards were added and nine base card numbers were corrected. It has no autographs and no one-of-ones.",
+      "## Weekly price checks",
+      "Every hierarchy card, plus the Clemente and Killebrew vaults, is now checked against eBay asking prices about once a week. Some cards still show no price, because too few matching listings exist to give an honest one. The Jordan and Kobe vaults are not on the weekly schedule, so their prices stay as last recorded.",
+      "## Better tools for your collection",
+      "You can compare two or three cards side by side, follow set checklists with your progress on each, import and export your collection as a CSV file, and earn levels and trophies as your vault grows. Card pages now show a price trend and how long ago the price was checked.",
+      "## More Spanish",
+      "There is now a Spanish landing page, and several guides can be read in Spanish.",
+      "## Tell us what’s missing",
+      "There is a new feedback box. Write your comment, sign in, and it reaches us. If a card is wrong, a picture is off or a player is missing, that is the fastest way to say so. Our emails also have a new design, and you can stop all of them from any unsubscribe page."
+    ],
+    "related": [
+      {
+        "href": "/brady-hierarchy",
+        "label": "Browse the Brady Hierarchy"
+      },
+      {
+        "href": "/mamba-hierarchy",
+        "label": "Browse the Mamba Hierarchy"
+      },
+      {
+        "href": "/compare",
+        "label": "Compare cards"
+      },
+      {
+        "href": "/feedback",
+        "label": "Send feedback"
+      }
+    ]
+  },
+  {
+    "slug": "introducing-the-brady-hierarchy",
+    "title": "Introducing the Brady Hierarchy: 99 Tom Brady cards in four tiers",
+    "excerpt": "From the grails to the sixth-round foundation: how we ranked Tom Brady’s most significant cards, and what we left out.",
+    "date": "2026-12-30",
+    "body": [
+      "Tom Brady has an enormous number of cards, and no published hierarchy to sort them. So we built one: 99 cards, from his 2000 rookie year to 2021, in four tiers.",
+      "## The four tiers",
+      "Tier 1, The GOAT, holds 16 grails whose top-grade copies sell for about $25,000 and up. Tier 2, Seven Rings, holds 24 premium rookie parallels and key inserts in the range of about $5,000 to $25,000. Tier 3, Patriot Way, holds 22 collector favorites at about $1,000 to $5,000. Tier 4, Sixth Round, holds 37 cards that are attainable but essential, named for a player taken with the 199th pick.",
+      "## What’s left out",
+      "No autographs, so no Playoff Contenders Rookie Ticket. No one-of-ones. Serial-numbered cards are in as long as more than one copy exists, and 28 cards in the list are numbered.",
+      "## How we ranked them",
+      "Tiers follow Card Ladder’s last recorded PSA 10 sales, checked on December 29, 2026, alongside published expert lists. Some cards had no checked sale and were placed by print run and by where those lists put them. The dollar ranges describe top-grade sales, not what a raw copy is worth.",
+      "Ranking is a judgment call. If you think a card is in the wrong tier, or one is missing, send us a note."
+    ],
+    "related": [
+      {
+        "href": "/brady-hierarchy",
+        "label": "Browse the full Brady Hierarchy (99 cards)"
+      },
+      {
+        "href": "/guides/tom-brady-rookie-cards",
+        "label": "Tom Brady’s rookie cards: where to start"
+      },
+      {
+        "href": "/feedback",
+        "label": "Send feedback"
+      }
+    ],
+    "cardList": {
+      "heading": "All 16 cards in Tier 1",
+      "catalog": "brady-hierarchy",
+      "tier": 1
+    }
+  },
+  {
+    "slug": "tom-brady-rookie-cards",
+    "title": "Tom Brady’s rookie cards: the 34 from 2000 in our hierarchy",
+    "excerpt": "Eight grails, ten elite cards and sixteen you can reach more easily. How the 2000 rookie year splits across the tiers.",
+    "date": "2026-12-30",
+    "body": [
+      "Every rookie card in the Brady Hierarchy dates to 2000, and there are 34 of them. That is about a third of the whole list.",
+      "## How they split",
+      "Eight are in Tier 1, ten in Tier 2, twelve in Tier 3 and four in Tier 4. The eight at the top are listed below. Most are low-numbered parallels or serial-numbered cards, led by the 2000 Bowman Chrome Refractor #236.",
+      "## Where to start",
+      "You don’t need a grail to own a Brady rookie. The Tier 3 group includes cards from Pacific, SkyBox, Fleer and Ultra, and Tier 4 includes the 2000 Score #316. Check the card number and any foil or color difference before you buy, because a parallel and its base card can look much alike in a listing photo.",
+      "## Raw or graded",
+      "The tier ranges come from PSA 10 sales. A raw or lower-grade copy of the same card usually sells for much less, so record the grade when you add a copy to your collection."
+    ],
+    "related": [
+      {
+        "href": "/brady-hierarchy",
+        "label": "Browse the Brady Hierarchy"
+      },
+      {
+        "href": "/guides/introducing-the-brady-hierarchy",
+        "label": "How we built the Brady Hierarchy"
+      },
+      {
+        "href": "/guides/raw-vs-graded",
+        "label": "Raw vs graded"
+      }
+    ],
+    "cardList": {
+      "heading": "The eight Tier 1 rookies",
+      "catalog": "brady-hierarchy",
+      "slugs": [
+        "brady-2000-bowman-chrome-refractor-236-tom-brady-rc",
+        "brady-2000-spx-spectrum-130-tom-brady-rc-25",
+        "brady-2000-sp-authentic-118-tom-brady-rc-1250",
+        "brady-2000-upper-deck-star-rookie-exclusives-silver-254-tom-brady-rc-100",
+        "brady-2000-ultra-platinum-medallion-234p-tom-brady-rc-25",
+        "brady-2000-e-x-122-tom-brady-rc-1500",
+        "brady-2000-leaf-limited-378-tom-brady-rc-350",
+        "brady-2000-upper-deck-black-diamond-gold-126-tom-brady-rc-500"
+      ]
+    }
+  },
+  {
     slug: "harmon-killebrew-topps-run",
     title: "Harmon Killebrew on Topps, 1955–1975: the flagship run and eight home-run leader cards",
     excerpt:

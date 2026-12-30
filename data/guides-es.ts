@@ -11,6 +11,54 @@ export type GuideEs = {
 };
 
 export const GUIDES_ES: Record<string, GuideEs> = {
+  "whats-new-december-2026": {
+    "title": "Novedades en Coqui Cardboard: diciembre 2026",
+    "excerpt": "Una jerarquía de Tom Brady, la jerarquía Mamba renovada, revisión semanal de precios, comparación lado a lado y una forma nueva de decirnos qué falta.",
+    "body": [
+      "Este mes cambiaron muchas cosas. Esto es lo que ya puedes usar.",
+      "## Una jerarquía para Tom Brady",
+      "99 tarjetas en cuatro niveles, armada igual que las jerarquías de Jordan y Mamba. Cada tarjeta tiene foto y página propia, y puedes marcar las que tienes o las que buscas.",
+      "## La jerarquía Mamba, renovada",
+      "La jerarquía de Kobe se reordenó según las ventas en PSA 10, se añadieron 22 tarjetas de alto valor y se corrigieron nueve números de tarjetas base. No incluye autógrafos ni ejemplares únicos.",
+      "## Precios revisados cada semana",
+      "Cada tarjeta de las jerarquías, además de las bóvedas de Clemente y Killebrew, se revisa ahora contra los precios pedidos en eBay aproximadamente una vez por semana. Algunas todavía no muestran precio porque hay muy pocos anuncios que coincidan para dar uno honesto. Las bóvedas de Jordan y Kobe no están en el calendario semanal, así que conservan el último precio registrado.",
+      "## Mejores herramientas para tu colección",
+      "Puedes comparar dos o tres tarjetas lado a lado, seguir listas de sets con tu progreso en cada una, importar y exportar tu colección en un archivo CSV y ganar niveles y trofeos a medida que crece tu bóveda. Las páginas de las tarjetas ahora muestran la tendencia del precio y hace cuánto se revisó.",
+      "## Más español",
+      "Ya hay una portada en español y varias guías se pueden leer en español.",
+      "## Dinos qué falta",
+      "Hay un nuevo buzón de comentarios. Escribe tu comentario, inicia sesión y nos llega. Si una tarjeta está mal, una foto no corresponde o falta un jugador, esa es la forma más rápida de avisarnos. Nuestros correos también tienen un diseño nuevo, y puedes detenerlos todos desde cualquier página para darte de baja."
+    ]
+  },
+  "introducing-the-brady-hierarchy": {
+    "title": "Llega la Jerarquía de Brady: 99 tarjetas de Tom Brady en cuatro niveles",
+    "excerpt": "De los grails a la base de la sexta ronda: cómo ordenamos las tarjetas más importantes de Tom Brady y qué dejamos fuera.",
+    "cardHeading": "Las 16 tarjetas del Nivel 1",
+    "body": [
+      "Tom Brady tiene una cantidad enorme de tarjetas y no había una jerarquía publicada para ordenarlas. Así que armamos una: 99 tarjetas, desde su año de novato en 2000 hasta 2021, en cuatro niveles.",
+      "## Los cuatro niveles",
+      "El Nivel 1, The GOAT, reúne 16 grails cuyas copias en el grado más alto se venden por unos $25,000 o más. El Nivel 2, Seven Rings, reúne 24 paralelos de novato premium e inserts clave de unos $5,000 a $25,000. El Nivel 3, Patriot Way, reúne 22 favoritos de coleccionistas de unos $1,000 a $5,000. El Nivel 4, Sixth Round, reúne 37 tarjetas alcanzables pero esenciales, con un nombre que recuerda que fue la selección 199 del sorteo.",
+      "## Qué quedó fuera",
+      "Sin autógrafos, así que no está la Rookie Ticket de Playoff Contenders. Sin ejemplares únicos. Las tarjetas numeradas entran siempre que exista más de una copia, y 28 tarjetas de la lista son numeradas.",
+      "## Cómo las ordenamos",
+      "Los niveles siguen las últimas ventas en PSA 10 registradas por Card Ladder, revisadas el 29 de diciembre de 2026, junto con listas de expertos publicadas. Algunas tarjetas no tenían una venta verificada y se ubicaron según su tiraje y el lugar que les dan esas listas. Los rangos en dólares describen ventas en el grado más alto, no lo que vale una copia sin graduar.",
+      "Ordenar es cuestión de criterio. Si crees que una tarjeta está en el nivel equivocado, o que falta una, envíanos un comentario."
+    ]
+  },
+  "tom-brady-rookie-cards": {
+    "title": "Las tarjetas de novato de Tom Brady: las 34 del 2000 en nuestra jerarquía",
+    "excerpt": "Ocho grails, diez de élite y dieciséis más fáciles de alcanzar. Cómo se reparte el año de novato 2000 entre los niveles.",
+    "cardHeading": "Las ocho tarjetas de novato del Nivel 1",
+    "body": [
+      "Todas las tarjetas de novato de la Jerarquía de Brady son del 2000, y son 34. Es cerca de un tercio de toda la lista.",
+      "## Cómo se reparten",
+      "Ocho están en el Nivel 1, diez en el Nivel 2, doce en el Nivel 3 y cuatro en el Nivel 4. Las ocho de arriba aparecen abajo. La mayoría son paralelos de tiraje bajo o tarjetas numeradas, encabezadas por la 2000 Bowman Chrome Refractor #236.",
+      "## Por dónde empezar",
+      "No necesitas un grail para tener una tarjeta de novato de Brady. El Nivel 3 incluye tarjetas de Pacific, SkyBox, Fleer y Ultra, y el Nivel 4 incluye la 2000 Score #316. Revisa el número de la tarjeta y cualquier diferencia de brillo o color antes de comprar, porque un paralelo y su tarjeta base pueden verse muy parecidos en la foto de un anuncio.",
+      "## Sin graduar o graduada",
+      "Los rangos de los niveles salen de ventas en PSA 10. Una copia sin graduar o de grado menor de la misma tarjeta suele venderse por mucho menos, así que anota el grado cuando añadas una copia a tu colección."
+    ]
+  },
   "understanding-the-mj-hierarchy": {
     title: "Entendiendo la Jerarquía de Michael Jordan",
     excerpt: "Qué significan los cuatro niveles, por qué ayuda un mapa de 378 tarjetas y cómo usarlo para armar una colección enfocada.",
