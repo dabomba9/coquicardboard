@@ -15,7 +15,7 @@ import type { Trophy } from "@/lib/progress";
 import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
-import { trackEvent } from "@/components/analytics";
+import { trackSearch } from "@/components/analytics";
 import { EbayLink } from "@/components/ebay-link";
 import { playConfirm, playError, playUndo } from "@/lib/sfx";
 import { pixelBurstFrom } from "@/lib/pixel-burst";
@@ -120,11 +120,16 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
       const q = text.trim();
       if (q !== params.q) {
         goTo(hrefWith({ q: q || null }));
-        if (q) trackEvent("search", { search_term: q });
       }
     }, 200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  // Analytics: record the search once the user has stopped typing (not every keystroke).
+  useEffect(() => {
+    if (!text.trim()) return;
+    const id = setTimeout(() => trackSearch(text, "vault"), 1200);
+    return () => clearTimeout(id);
   }, [text]);
   // Keep the box in sync if params change externally (e.g. Clear / back button).
   // eslint-disable-next-line react-hooks/set-state-in-effect

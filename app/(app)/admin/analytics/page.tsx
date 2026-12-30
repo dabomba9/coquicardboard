@@ -7,6 +7,8 @@ import { AdminNav } from "@/components/admin-nav";
 import { getAnalyticsSummary, readGaConfig, type AnalyticsSummary } from "@/lib/ga-report";
 import { formatDuration, pctChange } from "@/lib/ga-format";
 import { cn } from "@/lib/utils";
+import { getGrowth } from "@/lib/admin-growth";
+import type { GrowthSummary } from "@/lib/growth";
 import { TrendChart } from "@/components/analytics/trend-chart";
 import { BarList } from "@/components/analytics/bar-list";
 import { Sparkline } from "@/components/analytics/sparkline";
@@ -37,6 +39,10 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
     }
   }
 
+  // Signups come from our own database, independent of Google Analytics.
+  let growth: GrowthSummary | null = null;
+  try { growth = await getGrowth(days); } catch { growth = null; }
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <AdminNav current="/admin/analytics" />
@@ -62,6 +68,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
       {!cfg.ok && <SetupNotice missing={cfg.missing} />}
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm">{error}</p>}
       {summary && <Dashboard s={summary} />}
+      {growth && <Growth g={growth} visitors={summary?.totals.users ?? null} />}
     </div>
   );
 }
@@ -142,6 +149,8 @@ function Dashboard({ s }: { s: AnalyticsSummary }) {
           }))}
         />
         <TopCards cards={s.topCards} />
+        <BarList title="What people search for" valueLabel="Searches" rows={s.searches.top.map((x) => ({ label: x.term, value: x.count }))} />
+        <BarList title="Searches with no results" valueLabel="Searches" rows={s.searches.noResults.map((x) => ({ label: x.term, value: x.count }))} />
         <BarList title="Top pages" valueLabel="Views" mono rows={s.pages.map((p) => ({ label: p.path, value: p.views }))} />
         <BarList title="Traffic by section" valueLabel="Views" rows={s.sections.slice(0, 10).map((x) => ({ label: x.section, value: x.views }))} />
         <BarList title="Where visitors come from" valueLabel="Sessions" rows={s.sources.map((x) => ({ label: x.source, value: x.sessions }))} />
@@ -176,6 +185,50 @@ function TopCards({ cards }: { cards: AnalyticsSummary["topCards"] }) {
           ))}
         </ol>
       )}
+    </section>
+  );
+}
+
+function Growth({ g, visitors }: { g: GrowthSummary; visitors: number | null }) {
+  const max = Math.max(1, ...g.buckets.map((b) => Math.max(b.accounts, b.newsletter)));
+  const rate = g.accounts.activationRate;
+  return (
+    <section className="mt-10" aria-label="Signups and activation">
+      <h2 className="font-display text-sm uppercase tracking-tight">Signups &amp; activation</h2>
+      <p className="mt-1 text-sm text-muted">From your own database, last {g.days} days.</p>
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="New accounts" value={nf.format(g.accounts.inPeriod)}>
+          <Delta now={g.accounts.inPeriod} before={g.accounts.prev} />
+          <div className="text-xs text-muted">{nf.format(g.accounts.total)} total</div>
+        </Stat>
+        <Stat label="Newsletter signups" value={nf.format(g.newsletter.inPeriod)}>
+          <Delta now={g.newsletter.inPeriod} before={g.newsletter.prev} />
+          <div className="text-xs text-muted">{nf.format(g.newsletter.total)} total</div>
+        </Stat>
+        <Stat label="Activated" value={rate === null ? "–" : `${Math.round(rate * 100)}%`}>
+          <span className="text-xs text-muted">{g.accounts.activated} of {g.accounts.inPeriod} new accounts added a card or want</span>
+        </Stat>
+        <Stat label="Visitor → account" value={visitors && g.accounts.inPeriod ? `${((g.accounts.inPeriod / visitors) * 100).toFixed(1)}%` : "–"}>
+          <span className="text-xs text-muted">new accounts per visitor</span>
+        </Stat>
+      </div>
+      <div className="mt-4 rounded-lg border border-border bg-foreground/[0.03] p-4">
+        <div className="mb-2 flex flex-wrap items-center gap-4 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-accent/80" /> Accounts</span>
+          <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#4a78d8]" /> Newsletter</span>
+        </div>
+        <div className="flex h-32 items-end gap-2" role="img" aria-label="Signups over time">
+          {g.buckets.map((b) => (
+            <div key={b.label} className="flex h-full flex-1 flex-col justify-end" title={`${b.label}: ${b.accounts} accounts, ${b.newsletter} newsletter`}>
+              <div className="flex flex-1 items-end justify-center gap-[3px]">
+                <div className="w-1/2 max-w-6 rounded-t-sm bg-accent/80" style={{ height: `${b.accounts ? Math.max(4, (b.accounts / max) * 100) : 0}%` }} />
+                <div className="w-1/2 max-w-6 rounded-t-sm bg-[#4a78d8]" style={{ height: `${b.newsletter ? Math.max(4, (b.newsletter / max) * 100) : 0}%` }} />
+              </div>
+              <div className="mt-1 truncate text-center text-[10px] text-muted">{b.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

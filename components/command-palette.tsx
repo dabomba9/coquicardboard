@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { trackSearch } from "@/components/analytics";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { playClose, playOpen, playSelect } from "@/lib/sfx";
@@ -60,6 +61,7 @@ export function CommandPalette() {
     }
   }, [open]);
 
+  const trackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Server-side search across both catalogs (debounced) while the palette is open.
   useEffect(() => {
     if (!open) return;
@@ -67,7 +69,13 @@ export function CommandPalette() {
     const t = setTimeout(() => {
       fetch(`/api/cards?q=${encodeURIComponent(q.trim())}`, { signal: ctrl.signal })
         .then((r) => r.json())
-        .then((d) => setItems(d.cards ?? []))
+        .then((d) => {
+          const cards = d.cards ?? [];
+          setItems(cards);
+          // Record the search once the user has paused (each new keystroke clears this).
+          clearTimeout(trackTimer.current);
+          if (q.trim()) trackTimer.current = setTimeout(() => trackSearch(q, "palette", cards.length), 900);
+        })
         .catch(() => {});
     }, q.trim() ? 180 : 0);
     return () => { clearTimeout(t); ctrl.abort(); };

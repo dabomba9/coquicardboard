@@ -12,6 +12,20 @@ export function trackEvent(name: string, params?: Record<string, string | number
   if (typeof gtag === "function") gtag("event", name, params);
 }
 
+let lastSearch = "";
+/**
+ * Record a settled search. Callers debounce (the user has stopped typing); this drops
+ * very short terms and repeats of the previous term, and sends `search_no_results` too
+ * when a result count of 0 is known, so the admin page can list what people couldn't find.
+ */
+export function trackSearch(term: string, source: "vault" | "palette", results?: number) {
+  const t = term.trim().toLowerCase();
+  if (t.length < 3 || t === lastSearch) return;
+  lastSearch = t;
+  trackEvent("search", { search_term: t, source });
+  if (results === 0) trackEvent("search_no_results", { search_term: t, source });
+}
+
 export function Analytics() {
   const gaId = process.env.NEXT_PUBLIC_GA_ID || (process.env.NODE_ENV === "production" ? DEFAULT_GA_ID : "");
   if (!gaId) return null;

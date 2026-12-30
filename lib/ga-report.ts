@@ -21,6 +21,7 @@ export type AnalyticsSummary = {
   sections: { section: string; views: number; users: number }[];
   catalogs: CatalogRow[];
   topCards: { slug: string; name: string; setName: string | null; views: number; clicks: number }[];
+  searches: { top: { term: string; count: number }[]; noResults: { term: string; count: number }[] };
   ebay: { clicks: number; prevClicks: number; change: number | null; cardViews: number; clickRate: number | null };
 };
 
@@ -135,7 +136,8 @@ export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<An
   // Second batch (the API allows 5 reports per call): catalog/card page views for both periods,
   // and eBay-click events by page and in total. ebay_click is attributed to the page it was
   // clicked on, so no GA custom dimensions are needed.
-  const clickFilter = { filter: { fieldName: "eventName", stringFilter: { matchType: "EXACT", value: "ebay_click" } } };
+  const eventIs = (value: string) => ({ filter: { fieldName: "eventName", stringFilter: { matchType: "EXACT", value } } });
+  const clickFilter = eventIs("ebay_click");
   const res2 = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${c.propertyId}:batchRunReports`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -144,6 +146,8 @@ export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<An
         { dateRanges: [range, prev], dimensions: [{ name: "pagePath" }], metrics: [{ name: "screenPageViews" }], orderBys: desc("screenPageViews"), limit: 1000 },
         { dateRanges: [range], dimensions: [{ name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: clickFilter, orderBys: desc("eventCount"), limit: 200 },
         { dateRanges: [range, prev], metrics: [{ name: "eventCount" }], dimensionFilter: clickFilter },
+        { dateRanges: [range], dimensions: [{ name: "searchTerm" }], metrics: [{ name: "eventCount" }], dimensionFilter: eventIs("search"), orderBys: desc("eventCount"), limit: 12 },
+        { dateRanges: [range], dimensions: [{ name: "searchTerm" }], metrics: [{ name: "eventCount" }], dimensionFilter: eventIs("search_no_results"), orderBys: desc("eventCount"), limit: 12 },
       ],
     }),
     cache: "no-store",
@@ -187,6 +191,10 @@ export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<An
     countries: parseRows(reports[4]).map((r) => ({ country: r.dims[0], users: r.mets[0] })),
     sections: groupBySection(pages),
     catalogs: compareCatalogs(periodPages),
+    searches: {
+      top: parseRows(reports2[3]).filter((r) => r.dims[0] && r.dims[0] !== "(not set)").map((r) => ({ term: r.dims[0], count: r.mets[0] })),
+      noResults: parseRows(reports2[4]).filter((r) => r.dims[0] && r.dims[0] !== "(not set)").map((r) => ({ term: r.dims[0], count: r.mets[0] })),
+    },
     topCards,
     ebay: {
       clicks: clicksNow,
