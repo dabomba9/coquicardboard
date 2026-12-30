@@ -5,10 +5,13 @@ import { ebayConfigured, searchEbayListings, searchEbaySoldItems, EbayInsightsNo
 import { buildQuery, playerForCatalog } from "@/lib/image-search";
 import { priceFromListings } from "@/lib/ebay-match";
 import { hasIndistinguishableSibling } from "@/lib/pricing-eligibility";
+import { nextToPrice, PRICED_CATALOGS } from "@/lib/price-rotation";
 
-export const maxDuration = 60; // Vercel: needs Pro for >10s; tune BATCH for Hobby.
+export const maxDuration = 300;
 
-const BATCH = Number(process.env.PRICE_REFRESH_BATCH ?? 10);
+/** Stop starting new cards after this, so the run ends cleanly inside maxDuration. */
+const TIME_BUDGET_MS = 240_000;
+const AT_ONCE = 4;
 const grades = (tier: number) => [
   { key: "raw", suffix: "" },
   { key: "PSA10", suffix: "PSA 10" },
@@ -16,8 +19,8 @@ const grades = (tier: number) => [
   ...(tier <= 2 ? [{ key: "BGS9.5", suffix: "BGS 9.5" }] : []),
 ];
 
-// Nightly: refresh the stalest-priced cards' eBay asking medians (rotates through
-// the catalog). Secured by CRON_SECRET (Vercel sends it as a Bearer token).
+// Nightly: refresh eBay asking medians for a seventh of the hierarchy cards, the longest
+// unchecked first, so each one is looked at weekly. Secured by CRON_SECRET (Vercel sends it as a Bearer token).
 export async function GET(request: NextRequest) {
   if (process.env.CRON_SECRET) {
     if (request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -29,52 +32,50 @@ export async function GET(request: NextRequest) {
   const admin = createAdminClient();
   const today = new Date().toISOString().slice(0, 10);
 
-  const seen = new Set<string>();
-  const targets: { id: string; name: string; tier: number; catalog: string; card_number: string | null; slug: string | null; isNew: boolean }[] = [];
-
-  // Half the batch goes to NEW coverage — cards with no price row yet (newest
-  // first, which surfaces the 12k Jordan Vault cards) — so they enter the
-  // rotation over time. Tier is null for vault → price as a common (no BGS).
-  const NEW = Math.ceil(BATCH / 2);
-  const { data: unpriced } = await admin
-    .from("cards")
-    .select("id, name, tier_id, catalog, card_number, slug, card_prices!left(card_id)")
-    .is("card_prices", null)
-    .order("created_at", { ascending: false })
-    .limit(NEW);
-  for (const c of (unpriced as { id: string; name: string; tier_id: number | null; catalog: string; card_number: string | null; slug: string | null }[]) ?? []) {
-    if (seen.has(c.id)) continue;
-    seen.add(c.id);
-    targets.push({ id: c.id, name: c.name, tier: c.tier_id ?? 4, catalog: c.catalog, card_number: c.card_number, slug: c.slug, isNew: true });
+  const started = Date.now();
+  type CardRow = { id: string; name: string; tier_id: number | null; catalog: string; card_number: string | null; slug: string | null; card_prices: { as_of: string }[] | null };
+  const all: CardRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin
+      .from("cards")
+      .select("id, name, tier_id, catalog, card_number, slug, card_prices(as_of)")
+      .in("catalog", PRICED_CATALOGS)
+      .order("id")
+      .range(from, from + 999);
+    if (error) return NextResponse.json({ error: "could not read cards" }, { status: 500 });
+    all.push(...(data as CardRow[]));
+    if (data.length < 1000) break;
   }
-
-  // Fill the rest with the stalest-priced distinct cards (rotating refresh).
-  const { data: rows } = await admin
-    .from("card_prices")
-    .select("card_id, as_of, cards(name, tier_id, catalog, card_number, slug)")
-    .order("as_of", { ascending: true })
-    .limit(BATCH * 6);
-  type CardRel = { name: string; tier_id: number | null; catalog: string; card_number: string | null; slug: string | null };
-  type Row = { card_id: string; cards: CardRel[] | CardRel | null };
-  for (const r of (rows as Row[]) ?? []) {
-    if (targets.length >= BATCH) break;
-    const cardObj = Array.isArray(r.cards) ? r.cards[0] : r.cards;
-    if (seen.has(r.card_id) || !cardObj) continue;
-    seen.add(r.card_id);
-    targets.push({ id: r.card_id, name: cardObj.name, tier: cardObj.tier_id ?? 4, catalog: cardObj.catalog, card_number: cardObj.card_number, slug: cardObj.slug, isNew: false });
-  }
+  const targets = nextToPrice(all).map((c) => ({ ...c, tier: c.tier_id ?? 4, isNew: !c.card_prices?.length }));
 
   let updated = 0, soldRows = 0;
   let soldAccessible = true; // flips off after the first no-access, to stop retrying
   let skippedAmbiguous = 0;
+  let looked = 0;
   const updatedSlugs: string[] = [];
-  for (const card of targets) {
+  // Records that a card was looked at without ever nulling a real price:
+  //  • no rows yet → a raw row with a null median and source 'none' (nulls never display)
+  //  • otherwise → bump as_of, keeping the medians, so it goes to the back of the queue.
+  const markChecked = async (card: (typeof targets)[number]) => {
+    const now = new Date().toISOString();
+    if (card.isNew) {
+      await admin.from("card_prices").insert(
+        { card_id: card.id, grade_key: "raw", median_cents: null, last_sale_cents: null,
+          currency: "USD", sample_size: 0, source: "none", as_of: now }
+      );
+    } else {
+      await admin.from("card_prices").update({ as_of: now }).eq("card_id", card.id);
+    }
+  };
+
+  const refresh = async (card: (typeof targets)[number]) => {
+    looked++;
     // No price for a card the matcher cannot tell from a sibling — the listings
     // would be the group's, not this card's. See lib/pricing-eligibility.
-    if (await hasIndistinguishableSibling(admin, card)) { skippedAmbiguous++; continue; }
+    if (await hasIndistinguishableSibling(admin, card)) { skippedAmbiguous++; await markChecked(card); return; }
     const base = buildQuery(card.name, playerForCatalog(card.catalog));
-    let wroteReal = false;
-    for (const g of grades(card.tier)) {
+    let wroteReal = false, failed = false;
+    await Promise.all(grades(card.tier).map(async (g) => {
       const query = g.suffix ? `${base} ${g.suffix}` : base;
       try {
         // Prefer REAL sold comps (Marketplace Insights); fall back to asking listings.
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
         }
         if (median === null) {
           const r = priceFromListings(await searchEbayListings(query), card.name, g.key, 3);
-          if (!r) continue;
+          if (!r) return;
           median = r.medianCents; count = r.count;
         }
         await admin.from("card_prices").upsert(
@@ -107,27 +108,17 @@ export async function GET(request: NextRequest) {
         updated++;
         wroteReal = true;
         if (source === "ebay (sold)") soldRows++;
-      } catch { /* skip grade on error */ }
-    }
+      } catch { failed = true; /* skip grade on error */ }
+    }));
     if (wroteReal && card.slug) updatedSlugs.push(card.slug);
-    // No real comp this run. Advance the rotation without ever nulling a real price:
-    //  • new card (no rows yet) → insert a sentinel raw row (null median, source
-    //    'none') so it leaves the "unpriced" pool; null medians never display a value
-    //    (real-only) and it's revisited later when a comp may have appeared.
-    //  • already-priced card → just bump as_of (last-checked) so it rotates to the
-    //    back of the stale queue, preserving its existing medians.
-    if (!wroteReal) {
-      const now = new Date().toISOString();
-      if (card.isNew) {
-        await admin.from("card_prices").insert(
-          { card_id: card.id, grade_key: "raw", median_cents: null, last_sale_cents: null,
-            currency: "USD", sample_size: 0, source: "none", as_of: now }
-        );
-      } else {
-        await admin.from("card_prices").update({ as_of: now }).eq("card_id", card.id);
-      }
-    }
-  }
+    // If eBay failed, leave the card at the front of the queue for the next run.
+    if (!wroteReal && !failed) await markChecked(card);
+  };
+
+  let next = 0;
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    while (next < targets.length && Date.now() - started < TIME_BUDGET_MS) await refresh(targets[next++]);
+  }));
   // Mark cached catalog/price reads stale (stale-while-revalidate) so fresh prices
   // surface without waiting out the revalidate window. "max" is the recommended profile.
   if (updated > 0) { revalidateTag("prices", "max"); revalidateTag("vault-catalog", "max"); }
@@ -136,8 +127,8 @@ export async function GET(request: NextRequest) {
   // so search engines re-crawl updated structured data without waiting days. The key
   // file is already deployed at /bb67cfb31d24b1246f5dadb2f7e2c3d9.txt.
   let indexNowStatus: number | null = null;
-  if (updatedSlugs.length > 0) {
-    const host = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://coquicardboard.com").host;
+  const host = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://coquicardboard.com").host;
+  if (updatedSlugs.length > 0 && !/^(localhost|127\.)/.test(host)) {
     const key = "bb67cfb31d24b1246f5dadb2f7e2c3d9";
     try {
       const res = await fetch("https://api.indexnow.org/indexnow", {
@@ -157,10 +148,13 @@ export async function GET(request: NextRequest) {
   // skippedAmbiguous is reported, not swallowed: this guard silently shrinks
   // what the run prices, and a sudden jump is worth noticing in the logs.
   return NextResponse.json({
-    refreshed: targets.length - skippedAmbiguous,
+    hierarchyCards: all.length,
+    due: targets.length,
+    refreshed: looked - skippedAmbiguous,
     gradeRows: updated,
     soldRows,
     skippedIndistinguishable: skippedAmbiguous,
     indexNow: indexNowStatus,
+    seconds: Math.round((Date.now() - started) / 1000),
   });
 }
