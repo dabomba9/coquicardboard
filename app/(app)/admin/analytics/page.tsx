@@ -101,7 +101,7 @@ function Dashboard({ s }: { s: AnalyticsSummary }) {
   const perDay = s.totals.views / Math.max(1, s.daily.length);
   return (
     <>
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Visitors" value={nf.format(s.totals.users)} spark={s.daily.map((d) => d.users)}>
           <Delta now={s.totals.users} before={s.totals.prevUsers} />
         </Stat>
@@ -114,6 +114,16 @@ function Dashboard({ s }: { s: AnalyticsSummary }) {
         <Stat label="Avg. session" value={formatDuration(s.totals.avgSessionSeconds)}>
           <span className="text-xs text-muted">{Math.round(perDay)} views per day</span>
         </Stat>
+        <Stat label="eBay clicks" value={nf.format(s.ebay.clicks)}>
+          {s.ebay.clicks === 0 && s.ebay.prevClicks === 0 ? (
+            <span className="text-xs text-muted">tracked from the next deploy</span>
+          ) : (
+            <>
+              <Delta now={s.ebay.clicks} before={s.ebay.prevClicks} />
+              {s.ebay.clickRate !== null && <div className="text-xs text-muted">{(s.ebay.clickRate * 100).toFixed(1)}% of card-page views</div>}
+            </>
+          )}
+        </Stat>
       </div>
 
       <section className="mt-6 rounded-lg border border-border bg-foreground/[0.03] p-4" aria-label="Traffic over time">
@@ -122,11 +132,50 @@ function Dashboard({ s }: { s: AnalyticsSummary }) {
       </section>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <BarList
+          title="Catalogs compared"
+          valueLabel="Hub page views"
+          rows={s.catalogs.map((c) => ({
+            label: c.label,
+            value: c.views,
+            extra: c.change === null ? <span className="text-muted">{c.views > 0 ? "new" : ""}</span> : <span className={c.change >= 0 ? "text-green-400" : "text-red-400"}>{c.change >= 0 ? "▲" : "▼"} {Math.abs(c.change)}%</span>,
+          }))}
+        />
+        <TopCards cards={s.topCards} />
         <BarList title="Top pages" valueLabel="Views" mono rows={s.pages.map((p) => ({ label: p.path, value: p.views }))} />
         <BarList title="Traffic by section" valueLabel="Views" rows={s.sections.slice(0, 10).map((x) => ({ label: x.section, value: x.views }))} />
         <BarList title="Where visitors come from" valueLabel="Sessions" rows={s.sources.map((x) => ({ label: x.source, value: x.sessions }))} />
         <BarList title="Countries" valueLabel="Visitors" rows={s.countries.map((x) => ({ label: x.country, value: x.users }))} />
       </div>
     </>
+  );
+}
+
+function TopCards({ cards }: { cards: AnalyticsSummary["topCards"] }) {
+  return (
+    <section className="rounded-lg border border-border bg-foreground/[0.03] p-4">
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-display text-sm uppercase tracking-tight">Top cards</h2>
+        <span className="font-sans text-[10px] uppercase tracking-wide text-muted">Views · eBay clicks</span>
+      </div>
+      {cards.length === 0 ? (
+        <p className="mt-3 text-sm text-muted">No card page views yet.</p>
+      ) : (
+        <ol className="mt-3 space-y-2.5">
+          {cards.map((c) => (
+            <li key={c.slug} className="flex items-start justify-between gap-3 text-sm">
+              <div className="min-w-0">
+                <Link href={`/cards/${c.slug}`} className="block truncate hover:text-accent" title={c.name}>{c.name}</Link>
+                {c.setName && <div className="truncate text-xs text-muted">{c.setName}</div>}
+              </div>
+              <div className="shrink-0 font-data">
+                {nf.format(c.views)}
+                <span className="ml-2 text-xs text-muted" title="eBay clicks">{c.clicks > 0 ? `${c.clicks} ↗` : "–"}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }

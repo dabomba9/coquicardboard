@@ -6,6 +6,7 @@ import { parseCompareParam } from "@/lib/compare";
 import { ageLabel } from "@/lib/card-stats";
 import { cardSearchQuery, formatCardNumber } from "@/lib/card-about";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
+import { EbayLink } from "@/components/ebay-link";
 import { legendArtForCatalog } from "@/lib/legends";
 import { formatUsd } from "@/lib/utils";
 import type { CardPrice, CardWithSet } from "@/lib/types";
@@ -121,7 +122,7 @@ export default async function ComparePage({ searchParams }: Props) {
                 ))}
               </dl>
 
-              <a href={find} target="_blank" rel={outboundRel} className="mt-4 inline-block rounded-full border border-border/60 px-3 py-1.5 text-xs font-medium hover:border-border">Find on eBay ↗</a>
+              <EbayLink href={find} cardSlug={card.slug} linkKind="compare" rel={outboundRel} className="mt-4 inline-block rounded-full border border-border/60 px-3 py-1.5 text-xs font-medium hover:border-border">Find on eBay ↗</EbayLink>
             </section>
           );
         })}

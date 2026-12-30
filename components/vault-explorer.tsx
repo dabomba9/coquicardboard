@@ -16,6 +16,7 @@ import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/components/analytics";
+import { EbayLink } from "@/components/ebay-link";
 import { playConfirm, playError, playUndo } from "@/lib/sfx";
 import { pixelBurstFrom } from "@/lib/pixel-burst";
 import { cn } from "@/lib/utils";
@@ -355,16 +356,17 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
                   {!owned && <WantHeart cardId={c.id} wanted={c.wanted} signedIn={signedIn} className="absolute bottom-1 right-9" />}
                   {/* Buy link — most useful under the "Needed" filter, where every
                       tile is a card the collector wants and doesn't own. */}
-                  <a
+                  <EbayLink
                     href={ebaySearchUrl(`${c.name ?? ""} ${player}`, `${c.slug}:vault`)}
-                    target="_blank"
+                    cardSlug={c.slug}
+                    linkKind="vault"
                     rel={outboundRel}
-                    aria-label={`Find ${c.name ?? "this card"} on eBay`}
+                    ariaLabel={`Find ${c.name ?? "this card"} on eBay`}
                     title="Find on eBay"
                     className="absolute bottom-1 left-1 flex h-7 items-center rounded-full border border-border/60 bg-background/85 px-2 text-[10px] font-medium text-muted backdrop-blur transition-opacity hover:text-accent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                   >
                     eBay ↗
-                  </a>
+                  </EbayLink>
                 </div>
               );
             })}

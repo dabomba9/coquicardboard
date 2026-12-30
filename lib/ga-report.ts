@@ -1,6 +1,7 @@
 import "server-only";
 import { createSign } from "node:crypto";
-import { groupBySection, parseRows, type GaReport } from "@/lib/ga-format";
+import { clicksBySlug, cardViews, compareCatalogs, groupBySection, mergePeriods, parseRows, pctChange, type CatalogRow, type GaReport } from "@/lib/ga-format";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 // Reads Google Analytics 4 through the Data API for /admin/analytics.
 //
@@ -18,7 +19,24 @@ export type AnalyticsSummary = {
   sources: { source: string; sessions: number }[];
   countries: { country: string; users: number }[];
   sections: { section: string; views: number; users: number }[];
+  catalogs: CatalogRow[];
+  topCards: { slug: string; name: string; setName: string | null; views: number; clicks: number }[];
+  ebay: { clicks: number; prevClicks: number; change: number | null; cardViews: number; clickRate: number | null };
 };
+
+// Card names for the "top cards" table. Falls back to the slug if the lookup fails.
+async function cardNames(slugs: string[]): Promise<Map<string, { name: string; setName: string | null }>> {
+  const out = new Map<string, { name: string; setName: string | null }>();
+  if (slugs.length === 0) return out;
+  try {
+    const { data } = await createAdminClient().from("cards").select("slug, name, sets(name)").in("slug", slugs);
+    for (const r of (data ?? []) as unknown as { slug: string; name: string | null; sets: { name: string } | { name: string }[] | null }[]) {
+      const set = Array.isArray(r.sets) ? r.sets[0] : r.sets;
+      out.set(r.slug, { name: r.name ?? r.slug, setName: set?.name ?? null });
+    }
+  } catch { /* names are a nicety */ }
+  return out;
+}
 
 export type GaConfig =
   | { kind: "service"; propertyId: string; clientEmail: string; privateKey: string }
@@ -114,6 +132,39 @@ export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<An
   }
   const { reports } = (await res.json()) as { reports: GaReport[] };
 
+  // Second batch (the API allows 5 reports per call): catalog/card page views for both periods,
+  // and eBay-click events by page and in total. ebay_click is attributed to the page it was
+  // clicked on, so no GA custom dimensions are needed.
+  const clickFilter = { filter: { fieldName: "eventName", stringFilter: { matchType: "EXACT", value: "ebay_click" } } };
+  const res2 = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${c.propertyId}:batchRunReports`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      requests: [
+        { dateRanges: [range, prev], dimensions: [{ name: "pagePath" }], metrics: [{ name: "screenPageViews" }], orderBys: desc("screenPageViews"), limit: 1000 },
+        { dateRanges: [range], dimensions: [{ name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: clickFilter, orderBys: desc("eventCount"), limit: 200 },
+        { dateRanges: [range, prev], metrics: [{ name: "eventCount" }], dimensionFilter: clickFilter },
+      ],
+    }),
+    cache: "no-store",
+  });
+  const reports2 = res2.ok ? ((await res2.json()) as { reports: GaReport[] }).reports : [];
+  const periodPages = mergePeriods(parseRows(reports2[0]));
+  const clicks = clicksBySlug(parseRows(reports2[1]));
+  const clickTotals = parseRows(reports2[2]);
+  const clicksNow = clickTotals.find((r) => r.dims[0] === "date_range_0")?.mets[0] ?? 0;
+  const clicksPrev = clickTotals.find((r) => r.dims[0] === "date_range_1")?.mets[0] ?? 0;
+
+  const views = cardViews(periodPages);
+  const totalCardViews = views.reduce((n, v) => n + v.views, 0);
+  // Top cards by views, plus any card with eBay clicks that isn't in the top views.
+  const slugs = [...new Set([...views.slice(0, 12).map((v) => v.slug), ...[...clicks.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k)])];
+  const names = await cardNames(slugs);
+  const viewsBySlug = new Map(views.map((v) => [v.slug, v.views]));
+  const topCards = slugs
+    .map((slug) => ({ slug, name: names.get(slug)?.name ?? slug, setName: names.get(slug)?.setName ?? null, views: viewsBySlug.get(slug) ?? 0, clicks: clicks.get(slug) ?? 0 }))
+    .sort((a, b) => b.views - a.views);
+
   // The totals report has two date ranges; GA adds a dateRange dimension, rows are [current, previous].
   const totalRows = parseRows(reports[0]);
   const cur = totalRows.find((r) => r.dims[0] === "date_range_0") ?? totalRows[0];
@@ -135,5 +186,14 @@ export async function getAnalyticsSummary(c: GaConfig, days: number): Promise<An
     sources: parseRows(reports[3]).map((r) => ({ source: r.dims[0], sessions: r.mets[0] })),
     countries: parseRows(reports[4]).map((r) => ({ country: r.dims[0], users: r.mets[0] })),
     sections: groupBySection(pages),
+    catalogs: compareCatalogs(periodPages),
+    topCards,
+    ebay: {
+      clicks: clicksNow,
+      prevClicks: clicksPrev,
+      change: pctChange(clicksNow, clicksPrev),
+      cardViews: totalCardViews,
+      clickRate: totalCardViews ? clicksNow / totalCardViews : null,
+    },
   };
 }

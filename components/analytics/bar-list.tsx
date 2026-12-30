@@ -5,7 +5,7 @@ const nf = new Intl.NumberFormat("en-US");
 // Ranked horizontal bars: label, proportional bar, value and share of the total.
 export function BarList({
   title, valueLabel, rows, mono,
-}: { title: string; valueLabel: string; rows: { label: string; value: number }[]; mono?: boolean }) {
+}: { title: string; valueLabel: string; rows: { label: string; value: number; extra?: React.ReactNode }[]; mono?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   const total = rows.reduce((s, r) => s + r.value, 0);
   return (
@@ -24,6 +24,7 @@ export function BarList({
                 <span className={mono ? "min-w-0 truncate font-data text-xs" : "min-w-0 truncate"} title={r.label}>{r.label}</span>
                 <span className="shrink-0 font-data">
                   {nf.format(r.value)} <span className="text-xs text-muted">{shareLabel(r.value, total)}</span>
+                  {r.extra && <span className="ml-2 text-xs">{r.extra}</span>}
                 </span>
               </div>
               <div className="mt-1 h-1.5 rounded-full bg-foreground/10" aria-hidden>

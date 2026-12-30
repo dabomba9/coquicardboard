@@ -8,6 +8,7 @@ import { CardThumb } from "@/components/card-thumb";
 import { Button } from "@/components/ui/primitives";
 import { removeFromWantList, updateWantItem } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
+import { EbayLink } from "@/components/ebay-link";
 import { playerForCatalog } from "@/lib/image-search";
 import { groupByCatalog, isDeal, tierThenRank, wantSort } from "@/lib/want";
 import { catalogLabel, catalogOrder } from "@/lib/catalogs";
@@ -162,14 +163,15 @@ export function WantListGrid({ cards }: { cards: WantCard[] }) {
             they want this card and named a price — and it had no buy link at all.
             `Controls` renders outside the tile's <Link> in both the grid and list
             views, so one anchor here covers both without nesting anchors. */}
-        <a
+        <EbayLink
           href={ebaySearchUrl(`${card.name} ${playerForCatalog(card.catalog)}`, `${card.slug}:want`)}
-          target="_blank"
+          cardSlug={card.slug}
+          linkKind="want"
           rel={outboundRel}
           className="block rounded-md border border-border/60 py-1 text-center text-[11px] font-medium text-accent transition-colors hover:border-accent/60 hover:bg-accent/[0.08]"
         >
           Find on eBay ↗
-        </a>
+        </EbayLink>
       </div>
     );
   }

@@ -12,6 +12,7 @@ import { ChecklistCardForm } from "@/components/checklist-card-form";
 import { CardThumb } from "@/components/card-thumb";
 import { ebayLinks, NUMBERED_SECTIONS, type ChecklistItem } from "@/lib/checklist-types";
 import { outboundRel } from "@/lib/affiliate";
+import { EbayLink } from "@/components/ebay-link";
 import { playConfirm, playFanfare } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
@@ -256,14 +257,9 @@ export function ChecklistRow({
             <ul className="mt-1.5 space-y-0.5">
               {item.listings.map((l) => (
                 <li key={l.url} className="text-[11px] text-muted">
-                  <a
-                    href={l.url}
-                    target="_blank"
-                    rel={outboundRel}
-                    className="text-accent hover:underline"
-                  >
+                  <EbayLink href={l.url} cardSlug={item.slug ?? "custom"} linkKind="listing" rel={outboundRel} className="text-accent hover:underline">
                     eBay listing
-                  </a>
+                  </EbayLink>
                   : {l.text}
                 </li>
               ))}
@@ -272,9 +268,9 @@ export function ChecklistRow({
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {ebayLinks(item.ebayQuery, item.slug ?? undefined).map((l) => (
-              <a key={l.label} href={l.url} target="_blank" rel={outboundRel} className={pill}>
+              <EbayLink key={l.label} href={l.url} cardSlug={item.slug ?? "custom"} linkKind="checklist" rel={outboundRel} className={pill}>
                 {l.label} ↗
-              </a>
+              </EbayLink>
             ))}
           </div>
 

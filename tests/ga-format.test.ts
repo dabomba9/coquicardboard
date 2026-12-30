@@ -48,3 +48,35 @@ describe("chart helpers", () => {
     expect(shareLabel(0, 0)).toBe("0%");
   });
 });
+
+import { cardSlugOf, cardViews, clicksBySlug, compareCatalogs, mergePeriods, normalizePath } from "@/lib/ga-format";
+describe("catalog and card helpers", () => {
+  it("normalizes CDN paths and extracts card slugs", () => {
+    expect(normalizePath("/anon/v1/mamba-hierarchy?x=1")).toBe("/mamba-hierarchy");
+    expect(cardSlugOf("/cards/abc-123")).toBe("abc-123");
+    expect(cardSlugOf("/anon/v1/cards/abc-123")).toBe("abc-123");
+    expect(cardSlugOf("/vault")).toBeNull();
+  });
+  it("merges two periods and compares catalogs", () => {
+    const pages = mergePeriods([
+      { dims: ["/brady-hierarchy", "date_range_0"], mets: [30] },
+      { dims: ["/brady-hierarchy", "date_range_1"], mets: [10] },
+      { dims: ["/anon/v1/brady-hierarchy", "date_range_0"], mets: [5] },
+      { dims: ["/mj-hierarchy", "date_range_0"], mets: [100] },
+    ]);
+    const cat = compareCatalogs(pages);
+    expect(cat[0]).toMatchObject({ label: "MJ Hierarchy", views: 100, change: null });
+    expect(cat.find((c) => c.label === "Brady Hierarchy")).toMatchObject({ views: 35, prevViews: 10, change: 250 });
+    expect(cat.find((c) => c.label === "Killebrew Vault")?.views).toBe(0);
+    expect(cat).toHaveLength(8);
+  });
+  it("totals card views and eBay clicks by slug", () => {
+    const pages = mergePeriods([
+      { dims: ["/cards/a", "date_range_0"], mets: [4] },
+      { dims: ["/anon/v1/cards/a", "date_range_0"], mets: [3] },
+      { dims: ["/cards/b", "date_range_0"], mets: [9] },
+    ]);
+    expect(cardViews(pages)).toEqual([{ slug: "b", views: 9 }, { slug: "a", views: 7 }]);
+    expect(clicksBySlug([{ dims: ["/cards/a"], mets: [2] }, { dims: ["/anon/v1/cards/a"], mets: [1] }]).get("a")).toBe(3);
+  });
+});

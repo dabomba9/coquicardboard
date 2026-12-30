@@ -88,3 +88,77 @@ export function shareLabel(value: number, total: number): string {
   const p = (value / total) * 100;
   return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
+
+// ---- Catalog comparison, card pages and eBay clicks -------------------------------------
+
+// Hub page of each catalog. Card pages (/cards/<slug>) can't be attributed to one by path, so
+// the comparison counts the hubs themselves — the pages people land on to browse a catalog.
+export const CATALOG_HUBS: { path: string; label: string }[] = [
+  { path: "mj-hierarchy", label: "MJ Hierarchy" },
+  { path: "vault", label: "Jordan Vault" },
+  { path: "mamba-hierarchy", label: "Mamba Hierarchy" },
+  { path: "mamba-origins", label: "Mamba Origins" },
+  { path: "kobe-vault", label: "Kobe Vault" },
+  { path: "brady-hierarchy", label: "Brady Hierarchy" },
+  { path: "clemente-vault", label: "Clemente Vault" },
+  { path: "killebrew-vault", label: "Killebrew Vault" },
+];
+
+/** Strip query string and the /anon/v1 CDN rewrite prefix so both URL forms count as one page. */
+export function normalizePath(path: string): string {
+  let p = path.split("?")[0];
+  if (p.startsWith("/anon/v1")) p = p.slice("/anon/v1".length) || "/";
+  return p;
+}
+
+/** The card slug for a /cards/<slug> path, else null. */
+export function cardSlugOf(path: string): string | null {
+  const m = normalizePath(path).match(/^\/cards\/([^/]+)\/?$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+export type PeriodRow = { path: string; views: number; prevViews: number };
+
+/** Parse a two-date-range report (dims: [path, "date_range_0"|"date_range_1"]) into one row per page. */
+export function mergePeriods(rows: Parsed[]): PeriodRow[] {
+  const map = new Map<string, PeriodRow>();
+  for (const r of rows) {
+    const path = normalizePath(r.dims[0] ?? "");
+    const cur = map.get(path) ?? { path, views: 0, prevViews: 0 };
+    if (r.dims[1] === "date_range_1") cur.prevViews += r.mets[0] ?? 0;
+    else cur.views += r.mets[0] ?? 0;
+    map.set(path, cur);
+  }
+  return [...map.values()];
+}
+
+export type CatalogRow = { label: string; views: number; prevViews: number; change: number | null };
+
+export function compareCatalogs(pages: PeriodRow[]): CatalogRow[] {
+  return CATALOG_HUBS.map(({ path, label }) => {
+    const hit = pages.find((p) => p.path === `/${path}`);
+    const views = hit?.views ?? 0;
+    const prevViews = hit?.prevViews ?? 0;
+    return { label, views, prevViews, change: pctChange(views, prevViews) };
+  }).sort((a, b) => b.views - a.views);
+}
+
+/** Card-page rows only, merged by slug, biggest first. */
+export function cardViews(pages: PeriodRow[]): { slug: string; views: number }[] {
+  const map = new Map<string, number>();
+  for (const p of pages) {
+    const slug = cardSlugOf(p.path);
+    if (slug) map.set(slug, (map.get(slug) ?? 0) + p.views);
+  }
+  return [...map.entries()].map(([slug, views]) => ({ slug, views })).sort((a, b) => b.views - a.views);
+}
+
+/** Merge per-page ebay_click counts by card slug. */
+export function clicksBySlug(rows: Parsed[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const r of rows) {
+    const slug = cardSlugOf(r.dims[0] ?? "");
+    if (slug) map.set(slug, (map.get(slug) ?? 0) + (r.mets[0] ?? 0));
+  }
+  return map;
+}
