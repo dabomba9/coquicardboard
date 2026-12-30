@@ -19,7 +19,7 @@ const grades = (tier: number) => [
   ...(tier <= 2 ? [{ key: "BGS9.5", suffix: "BGS 9.5" }] : []),
 ];
 
-// Nightly: refresh eBay asking medians for a seventh of the hierarchy cards, the longest
+// Nightly: refresh eBay asking medians for a seventh of the cards in PRICED_CATALOGS, the longest
 // unchecked first, so each one is looked at weekly. Secured by CRON_SECRET (Vercel sends it as a Bearer token).
 export async function GET(request: NextRequest) {
   if (process.env.CRON_SECRET) {
@@ -148,7 +148,7 @@ export async function GET(request: NextRequest) {
   // skippedAmbiguous is reported, not swallowed: this guard silently shrinks
   // what the run prices, and a sudden jump is worth noticing in the logs.
   return NextResponse.json({
-    hierarchyCards: all.length,
+    cards: all.length,
     due: targets.length,
     refreshed: looked - skippedAmbiguous,
     gradeRows: updated,

@@ -1,7 +1,7 @@
 // Which cards the nightly price job looks at. Pure, so the order can be tested.
 
-/** Only hierarchy cards are kept up to date; the vaults are archives. */
-export const PRICED_CATALOGS = ["mj-hierarchy", "mj-numbered", "kobe-hierarchy", "mamba-hierarchy", "brady-hierarchy"];
+/** The hierarchies, plus the two smaller vaults. The Jordan and Kobe vaults are not updated. */
+export const PRICED_CATALOGS = ["mj-hierarchy", "mj-numbered", "kobe-hierarchy", "mamba-hierarchy", "brady-hierarchy", "clemente-vault", "killebrew-vault"];
 
 /** Every card is looked at once in this many days. */
 export const CYCLE_DAYS = 7;
