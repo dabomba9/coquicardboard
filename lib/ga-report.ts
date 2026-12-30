@@ -20,20 +20,27 @@ export type AnalyticsSummary = {
   sections: { section: string; views: number; users: number }[];
 };
 
-export type GaConfig = { propertyId: string; clientEmail: string; privateKey: string };
+export type GaConfig =
+  | { kind: "service"; propertyId: string; clientEmail: string; privateKey: string }
+  | { kind: "oauth"; propertyId: string; clientId: string; clientSecret: string; refreshToken: string };
 
 export function readGaConfig(): { ok: true; config: GaConfig } | { ok: false; missing: string[] } {
   const propertyId = (process.env.GA_PROPERTY_ID ?? "").replace(/^properties\//, "").trim();
+  // Preferred: the owner's own Google login (see admin/ga-authorize.ts).
+  const { GA_OAUTH_CLIENT_ID: clientId, GA_OAUTH_CLIENT_SECRET: clientSecret, GA_OAUTH_REFRESH_TOKEN: refreshToken } = process.env;
+  if (propertyId && clientId && clientSecret && refreshToken) {
+    return { ok: true, config: { kind: "oauth", propertyId, clientId, clientSecret, refreshToken } };
+  }
   const raw = (process.env.GA_SERVICE_ACCOUNT_JSON ?? "").trim();
   const missing: string[] = [];
   if (!propertyId) missing.push("GA_PROPERTY_ID");
-  if (!raw) missing.push("GA_SERVICE_ACCOUNT_JSON");
+  if (!raw) missing.push("GA_OAUTH_CLIENT_ID / GA_OAUTH_CLIENT_SECRET / GA_OAUTH_REFRESH_TOKEN (or GA_SERVICE_ACCOUNT_JSON)");
   if (missing.length) return { ok: false, missing };
   try {
     const text = raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8");
     const key = JSON.parse(text) as { client_email?: string; private_key?: string };
     if (!key.client_email || !key.private_key) return { ok: false, missing: ["GA_SERVICE_ACCOUNT_JSON (no client_email / private_key)"] };
-    return { ok: true, config: { propertyId, clientEmail: key.client_email, privateKey: key.private_key.replace(/\\n/g, "\n") } };
+    return { ok: true, config: { kind: "service", propertyId, clientEmail: key.client_email, privateKey: key.private_key.replace(/\\n/g, "\n") } };
   } catch {
     return { ok: false, missing: ["GA_SERVICE_ACCOUNT_JSON (not valid JSON)"] };
   }
@@ -45,6 +52,18 @@ let cached: { token: string; exp: number } | null = null;
 
 async function accessToken(c: GaConfig): Promise<string> {
   if (cached && cached.exp > Date.now() + 60_000) return cached.token;
+  if (c.kind === "oauth") {
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "refresh_token", client_id: c.clientId, client_secret: c.clientSecret, refresh_token: c.refreshToken }),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Google sign-in failed (${res.status}). Re-run admin/ga-authorize.ts to re-authorize.`);
+    const j = (await res.json()) as { access_token: string; expires_in: number };
+    cached = { token: j.access_token, exp: Date.now() + j.expires_in * 1000 };
+    return j.access_token;
+  }
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claims = b64url(JSON.stringify({
