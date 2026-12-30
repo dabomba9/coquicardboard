@@ -4,7 +4,7 @@
  * per-card meta.json the auditor reads to pick the one that matches exactly.
  *
  *   npx tsx admin/fetch-candidates.ts --slugs /tmp/kobe-verify/flagged.txt \
- *     --manifest /tmp/kobe-verify/manifest.json --out /tmp/kobe-verify/cand [--n 6]
+ *     --manifest /tmp/kobe-verify/manifest.json --out /tmp/kobe-verify/cand [--n 6] [--player "Tom Brady"]
  */
 import { config } from "dotenv";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
@@ -20,6 +20,7 @@ const slugsFile = arg("--slugs", "/tmp/kobe-verify/flagged.txt")!;
 const manifestFile = arg("--manifest", "/tmp/kobe-verify/manifest.json")!;
 const outDir = arg("--out", "/tmp/kobe-verify/cand")!;
 const N = parseInt(arg("--n", "6")!, 10);
+const PLAYER = arg("--player", "Kobe Bryant")!;
 
 const extFromType = (ct: string) => ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : ct.includes("gif") ? "gif" : "jpg";
 const BACK_RE = /\b(back|reverse|rev\.?)\b/i;
@@ -47,7 +48,7 @@ async function main() {
   for (const slug of slugs) {
     const card = manifest[slug];
     if (!card) { console.log(`! no manifest entry: ${slug}`); continue; }
-    const base = buildQuery(card.name, "Kobe Bryant");
+    const base = buildQuery(card.name, PLAYER);
     const queries = [`${base} PSA front`, `${base} PSA`, base];
 
     // Collect unique candidate URLs (eBay first — single-listing photos — then DDG).
