@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
@@ -6,6 +7,7 @@ import { ImageManager, type ManagerCard } from "@/components/image-manager";
 import { AdminNav } from "@/components/admin-nav";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Images · Admin", robots: { index: false, follow: false } };
 
 export default async function AdminImagesPage() {
   const supabase = await createClient();
