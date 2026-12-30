@@ -11,6 +11,10 @@ export type SignupRow = {
   isPublic: boolean;
   cardsTracked: number; // distinct cards in holdings
   wants: number;
+  /** Where the account's first visit came from, e.g. "google.com / search". */
+  source?: string;
+  /** Latest card or want added (ISO), for retention. */
+  lastAddedAt?: string | null;
 };
 
 const DAY = 86_400_000;

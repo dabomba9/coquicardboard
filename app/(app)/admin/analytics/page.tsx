@@ -13,6 +13,10 @@ import type { GrowthSummary } from "@/lib/growth";
 import { TrendChart } from "@/components/analytics/trend-chart";
 import { BarList } from "@/components/analytics/bar-list";
 import { Sparkline } from "@/components/analytics/sparkline";
+import { Accounts, Actions, GoogleSearch } from "@/components/analytics/engagement";
+import { LinkBuilder } from "@/components/analytics/link-builder";
+import { getEngagement } from "@/lib/ga-events";
+import { getSearchTerms } from "@/lib/search-console";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Analytics · Admin", robots: { index: false, follow: false } };
@@ -39,6 +43,10 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
       error = e instanceof Error ? e.message : "Couldn't load analytics.";
     }
   }
+
+  const [engagement, search] = cfg.ok
+    ? await Promise.all([getEngagement(cfg.config, days).catch(() => null), getSearchTerms(cfg.config, days)])
+    : [null, null];
 
   // Signups come from our own database, independent of Google Analytics.
   let growth: GrowthSummary | null = null;
@@ -71,6 +79,9 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm">{error}</p>}
       {summary && <Dashboard s={summary} />}
       {growth && <Growth g={growth} visitors={summary?.totals.users ?? null} />}
+      {growth && <Accounts g={growth} />}
+      {engagement && summary && <Actions e={engagement} visitors={summary.totals.users} />}
+      {search && <GoogleSearch s={search} />}
       {popular && (
         <section className="mt-10 grid gap-4 lg:grid-cols-2" aria-label="Popular cards">
           <PopularList title="Most wanted" empty="No one else has added a want yet." cards={popular.wanted} />
@@ -78,6 +89,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
         </section>
       )}
       {health && <Health rows={health} />}
+      <div className="mt-10"><LinkBuilder /></div>
     </div>
   );
 }
@@ -188,6 +200,7 @@ function TopCards({ cards }: { cards: AnalyticsSummary["topCards"] }) {
               <div className="min-w-0">
                 <Link href={`/cards/${c.slug}`} className="block truncate hover:text-accent" title={c.name}>{c.name}</Link>
                 {c.setName && <div className="truncate text-xs text-muted">{c.setName}</div>}
+                {c.gaps.length > 0 && <div className="text-xs text-amber-500">{c.gaps.join(" · ")}</div>}
               </div>
               <div className="shrink-0 font-data">
                 {nf.format(c.views)}

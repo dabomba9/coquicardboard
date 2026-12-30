@@ -15,7 +15,7 @@ import type { Trophy } from "@/lib/progress";
 import { WantHeart } from "@/components/want-heart";
 import { quickAddOwned, undoQuickAdd } from "@/lib/actions/holdings";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
-import { trackSearch } from "@/components/analytics";
+import { trackEvent, trackSearch } from "@/components/analytics";
 import { EbayLink } from "@/components/ebay-link";
 import { playConfirm, playError, playUndo } from "@/lib/sfx";
 import { pixelBurstFrom } from "@/lib/pixel-burst";
@@ -179,6 +179,7 @@ export function VaultExplorer({ tiles, params, options, facets, total, pages, pa
       const res = await quickAddOwned(t.id);
       if (res?.error) { playError(); toast.error(res.error); return; }
       setOwnedLocal((prev) => new Set(prev).add(t.id));
+      trackEvent("add_to_collection");
       playConfirm();
       pixelBurstFrom(document.querySelector(`[data-tile-index="${tiles.indexOf(t)}"]`));
       const holdingId = "holdingId" in res ? res.holdingId : undefined;

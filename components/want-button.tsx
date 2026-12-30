@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics";
 import { useTransition } from "react";
 import { addToWantList, removeFromWantList } from "@/lib/actions/holdings";
 import { Button } from "@/components/ui/primitives";
@@ -11,7 +12,13 @@ export function WantButton({ cardId, wanted, compact = false }: { cardId: string
       variant="secondary"
       size={compact ? "sm" : "md"}
       disabled={pending}
-      onClick={() => start(() => (wanted ? removeFromWantList(cardId) : addToWantList(cardId)))}
+      onClick={() =>
+        start(async () => {
+          if (wanted) return removeFromWantList(cardId);
+          await addToWantList(cardId);
+          trackEvent("add_to_wantlist");
+        })
+      }
     >
       {compact ? (wanted ? "Wanted ✓" : "Want") : wanted ? "On want list ✓" : "Add to want list"}
     </Button>

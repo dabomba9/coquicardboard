@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TrackOnMount } from "@/components/site-signals";
 import Link from "next/link";
 import { CardThumb } from "@/components/card-thumb";
 import { getCardBySlugCached, getCardPriceDataCached } from "@/lib/queries";
@@ -78,6 +79,7 @@ export default async function ComparePage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <Link href="/vault" className="text-xs text-muted hover:text-foreground">← Vault</Link>
+      <TrackOnMount name="compare_view" />
       <h1 className="mt-2 font-display text-xl">Compare cards</h1>
 
       <div className="mt-6 grid auto-cols-[minmax(10.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto pb-2">

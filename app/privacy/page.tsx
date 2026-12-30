@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         device.
       </p>
       <p>
-        We use <strong>Google Analytics</strong> to understand aggregate usage (such as page views, approximate
+        On your first visit we save, in a cookie for 90 days, the site or link that brought you and the first page you saw; if you create an account we keep that with it, so we know how people find us. We use <strong>Google Analytics</strong> to understand aggregate usage (such as page views, approximate
         location, and device type). Google may set analytics cookies for this purpose; see{" "}
         <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google&rsquo;s Privacy Policy</a>.
         You can opt out through your browser settings or Google&rsquo;s{" "}

@@ -1,4 +1,5 @@
 import { PageTransition } from "@/components/page-transition";
+import { SiteSignals } from "@/components/site-signals";
 import type { Metadata } from "next";
 import { Jersey_25, VT323 } from "next/font/google";
 import "./globals.css";
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="crt-overlay" aria-hidden="true" />
         </Providers>
         <Analytics />
+        <SiteSignals />
       </body>
     </html>
   );

@@ -27,7 +27,7 @@ export function ShareProgressButton({ summary, title }: { summary: ShareSummary;
 
       if (navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title, text, url: "https://coquicardboard.com" });
+          await navigator.share({ files: [file], title, text, url: "https://coquicardboard.com/?utm_source=share&utm_medium=social&utm_campaign=progress" });
         } catch (e) {
           if ((e as Error).name !== "AbortError") throw e; // user closing the sheet is fine
         }

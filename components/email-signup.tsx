@@ -1,10 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { trackEvent } from "@/components/analytics";
+import { useActionState, useEffect } from "react";
 import { subscribeEmail, type SignupState } from "@/lib/actions/signup";
 
 export function EmailSignup() {
   const [state, action, pending] = useActionState<SignupState, FormData>(subscribeEmail, null);
+
+  useEffect(() => { if (state?.ok) trackEvent("newsletter_signup"); }, [state]);
 
   if (state?.ok) {
     return <p className="mt-4 text-sm text-accent">You&apos;re on the list — we&apos;ll let you know when new cards or catalogs drop.</p>;

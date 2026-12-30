@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -97,6 +98,7 @@ export function HierarchyExplorer({
       const res = await quickAddOwned(card.id);
       if (res?.error) { toast.error(res.error); return; }
       const next = new Set(ownedLocal).add(card.id);
+      trackEvent("add_to_collection");
       setOwnedLocal(next);
       // Tier completion check → confetti.
       const tier = tiers.find((t) => t.id === card.tier_id);

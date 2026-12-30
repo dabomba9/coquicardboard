@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics";
 import { useActionState, useState } from "react";
 import { toast } from "sonner";
 import { addHolding, updateHolding, type ActionState } from "@/lib/actions/holdings";
@@ -22,7 +23,7 @@ export function HoldingForm({
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     async (prev, fd) => {
       const res = await action(prev, fd);
-      if (res?.ok) { toast.success(editing ? "Copy updated" : "Copy added"); onDone?.(); }
+      if (res?.ok) { toast.success(editing ? "Copy updated" : "Copy added"); if (!editing) trackEvent("add_to_collection"); onDone?.(); }
       else if (res?.error) toast.error(res.error);
       return res;
     },

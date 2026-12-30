@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
@@ -34,6 +35,7 @@ export function WantHeart({
     start(async () => {
       try {
         await (next ? addToWantList(cardId) : removeFromWantList(cardId));
+        if (next) trackEvent("add_to_wantlist");
         toast.success(next ? "Added to your want list" : "Removed from your want list");
       } catch {
         setOn(!next);

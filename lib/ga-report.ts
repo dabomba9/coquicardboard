@@ -23,20 +23,21 @@ export type AnalyticsSummary = {
   visitorTypes: { type: string; users: number }[];
   devices: { device: string; users: number }[];
   landingPages: { path: string; sessions: number }[];
-  topCards: { slug: string; name: string; setName: string | null; views: number; clicks: number }[];
+  topCards: { slug: string; name: string; setName: string | null; views: number; clicks: number; gaps: string[] }[];
   searches: { top: { term: string; count: number }[]; noResults: { term: string; count: number }[] };
   ebay: { clicks: number; prevClicks: number; change: number | null; cardViews: number; clickRate: number | null };
 };
 
 // Card names for the "top cards" table. Falls back to the slug if the lookup fails.
-async function cardNames(slugs: string[]): Promise<Map<string, { name: string; setName: string | null }>> {
-  const out = new Map<string, { name: string; setName: string | null }>();
+async function cardNames(slugs: string[]): Promise<Map<string, { name: string; setName: string | null; gaps: string[] }>> {
+  const out = new Map<string, { name: string; setName: string | null; gaps: string[] }>();
   if (slugs.length === 0) return out;
   try {
-    const { data } = await createAdminClient().from("cards").select("slug, name, sets(name)").in("slug", slugs);
-    for (const r of (data ?? []) as unknown as { slug: string; name: string | null; sets: { name: string } | { name: string }[] | null }[]) {
+    const { data } = await createAdminClient().from("cards").select("slug, name, image_url, sets(name), card_prices(median_cents)").in("slug", slugs);
+    for (const r of (data ?? []) as unknown as { slug: string; name: string | null; image_url: string | null; card_prices: { median_cents: number | null }[] | null; sets: { name: string } | { name: string }[] | null }[]) {
       const set = Array.isArray(r.sets) ? r.sets[0] : r.sets;
-      out.set(r.slug, { name: r.name ?? r.slug, setName: set?.name ?? null });
+      const gaps = [...(r.image_url ? [] : ["no image"]), ...(r.card_prices?.some((p) => p.median_cents != null) ? [] : ["no price"])];
+      out.set(r.slug, { name: r.name ?? r.slug, setName: set?.name ?? null, gaps });
     }
   } catch { /* names are a nicety */ }
   return out;
@@ -72,7 +73,7 @@ const b64url = (b: Buffer | string) => Buffer.from(b).toString("base64url");
 
 let cached: { token: string; exp: number } | null = null;
 
-async function accessToken(c: GaConfig): Promise<string> {
+export async function accessToken(c: GaConfig): Promise<string> {
   if (cached && cached.exp > Date.now() + 60_000) return cached.token;
   if (c.kind === "oauth") {
     const res = await fetch("https://oauth2.googleapis.com/token", {
@@ -186,7 +187,7 @@ export async function getAnalyticsSummary(c: GaConfig, days: number, { endDaysAg
   const names = await cardNames(slugs);
   const viewsBySlug = new Map(views.map((v) => [v.slug, v.views]));
   const topCards = slugs
-    .map((slug) => ({ slug, name: names.get(slug)?.name ?? slug, setName: names.get(slug)?.setName ?? null, views: viewsBySlug.get(slug) ?? 0, clicks: clicks.get(slug) ?? 0 }))
+    .map((slug) => ({ slug, name: names.get(slug)?.name ?? slug, setName: names.get(slug)?.setName ?? null, views: viewsBySlug.get(slug) ?? 0, clicks: clicks.get(slug) ?? 0, gaps: names.get(slug)?.gaps ?? [] }))
     .sort((a, b) => b.views - a.views);
 
   // The totals report has two date ranges; GA adds a dateRange dimension, rows are [current, previous].

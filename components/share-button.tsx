@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Share2, Check } from "lucide-react";
@@ -10,7 +11,12 @@ export function ShareButton({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
-    const url = typeof window !== "undefined" ? window.location.href : "";
+    // Tagged so visits that arrive from a shared link show up as such in Analytics.
+    const tagged = new URL(window.location.href);
+    tagged.searchParams.set("utm_source", "share");
+    tagged.searchParams.set("utm_medium", "social");
+    const url = tagged.toString();
+    trackEvent("share");
     if (navigator.share) {
       try { await navigator.share({ title, url }); return; } catch { /* cancelled */ return; }
     }

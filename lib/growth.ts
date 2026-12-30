@@ -10,6 +10,9 @@ export type GrowthSummary = {
   accounts: { total: number; inPeriod: number; prev: number; activated: number; activationRate: number | null };
   newsletter: { total: number; inPeriod: number; prev: number; bySource: { source: string; count: number }[] };
   buckets: Bucket[];
+  signupSources: { source: string; count: number }[];
+  /** Accounts at least a week old: how many did something after their first day, or never added anything. */
+  retention: { eligible: number; cameBack: number; neverAdded: number };
 };
 
 const ts = (iso: string) => new Date(iso).getTime();
@@ -52,8 +55,18 @@ export function summarizeGrowth(
   const activated = cohort.filter((u) => u.cardsTracked > 0 || u.wants > 0).length;
   const bySource = new Map<string, number>();
   for (const n of newsletter) if (now.getTime() - ts(n.created_at) <= days * DAY) bySource.set(n.source, (bySource.get(n.source) ?? 0) + 1);
+  const sources = new Map<string, number>();
+  for (const u of cohort) sources.set(u.source ?? "Not recorded", (sources.get(u.source ?? "Not recorded") ?? 0) + 1);
+  const eligible = users.filter((u) => now.getTime() - ts(u.createdAt) >= 7 * DAY);
+  const later = (iso: string | null | undefined, u: SignupRow) => !!iso && ts(iso) - ts(u.createdAt) > DAY;
   return {
     days,
+    signupSources: [...sources.entries()].map(([source, count]) => ({ source, count })).sort((a, b) => b.count - a.count),
+    retention: {
+      eligible: eligible.length,
+      cameBack: eligible.filter((u) => later(u.lastSignInAt, u) || later(u.lastAddedAt, u)).length,
+      neverAdded: eligible.filter((u) => u.cardsTracked === 0 && u.wants === 0).length,
+    },
     accounts: {
       total: users.length,
       inPeriod: cohort.length,

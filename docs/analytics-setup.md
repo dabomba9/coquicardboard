@@ -26,3 +26,9 @@ your own login instead: create a Desktop OAuth client in Google Cloud, save its 
 read-only Analytics consent. It writes `GA_OAUTH_CLIENT_ID`, `GA_OAUTH_CLIENT_SECRET` and
 `GA_OAUTH_REFRESH_TOKEN` to `.env.local`; copy the same three into Vercel. The OAuth login takes
 priority over the service account when both are set.
+
+## Google search terms (Search Console)
+
+1. In the Google Cloud project, enable the **Google Search Console API**.
+2. Run `npx tsx admin/ga-authorize.ts` and approve both read-only permissions.
+3. Copy the new `GA_OAUTH_REFRESH_TOKEN` from `.env.local` into Vercel, then redeploy.

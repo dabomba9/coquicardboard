@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ export function AddToCollectionButton({
           const res = await quickAddOwned(cardId);
           if (res?.error) { playError(); toast.error(res.error); return; }
           toast.success("Added to your collection");
+          trackEvent("add_to_collection");
           playConfirm();
           pixelBurstFrom(btn);
           router.refresh();

@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -79,6 +80,7 @@ export function ChecklistRow({
         toast.info(res.note);
         return;
       }
+      if (next) trackEvent("add_to_collection");
       if (next && !celebrate()) playConfirm();
       router.refresh();
     });

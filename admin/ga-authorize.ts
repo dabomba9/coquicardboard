@@ -23,7 +23,7 @@ server.listen(0, "127.0.0.1", () => {
   const redirect = `http://127.0.0.1:${port}`;
   const url = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({
     client_id, redirect_uri: redirect, response_type: "code",
-    scope: "https://www.googleapis.com/auth/analytics.readonly",
+    scope: "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly",
     access_type: "offline", prompt: "consent",
   });
   console.log("Opening Google's consent screen in your browser…");
