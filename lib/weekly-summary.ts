@@ -1,5 +1,6 @@
 // The Monday traffic email for the site owner. Pure, so it can be tested without Google
 // Analytics, a database or a mail provider.
+import { emailLayout, rowsTable, subheading, small } from "@/lib/email-layout";
 import { pctChange } from "@/lib/ga-format";
 
 export type WeeklyStats = {
@@ -17,7 +18,6 @@ export type WeeklyStats = {
 };
 
 const n = (v: number) => v.toLocaleString("en-US");
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const change = (now: number, before: number) => {
   const p = pctChange(now, before);
   return p === null ? "" : ` (${p >= 0 ? "up" : "down"} ${Math.abs(p)}%)`;
@@ -48,16 +48,10 @@ export function buildWeeklyEmail(s: WeeklyStats, siteUrl: string): { subject: st
     "",
     `Full dashboard: ${link}`,
   ].join("\n");
-  const table = (rows: [string, string][]) =>
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows
-      .map(([k, v]) => `<tr><td style="padding:4px 0;word-break:break-all">${esc(k)}</td><td style="padding:4px 0 4px 12px;text-align:right;white-space:nowrap">${esc(v)}</td></tr>`)
-      .join("")}</table>`;
-  const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#1b1b1b;max-width:520px;margin:0 auto;padding:16px">
-<h2 style="margin:0 0 4px">Your week on Coqui Cardboard</h2>
-<p style="margin:0 0 12px;color:#666;font-size:13px">Last 7 full days, compared with the 7 before.</p>
-${table(headline)}
-${shown.map(([title, rows]) => `<h3 style="margin:20px 0 6px;font-size:15px">${title}</h3>${table(rows)}`).join("\n")}
-<p style="margin-top:20px"><a href="${esc(link)}" style="color:#2f7d32;font-weight:600">Open the full dashboard</a></p>
-</body></html>`;
+  const html = emailLayout({
+    title: "Your week in cards",
+    body: small("Last 7 full days, compared with the 7 before.") + rowsTable(headline) + shown.map(([title, rows]) => subheading(title) + rowsTable(rows)).join(""),
+    button: { label: "Open the dashboard", url: link },
+  });
   return { subject, html, text };
 }

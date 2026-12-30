@@ -1,6 +1,8 @@
 // Which want-list cards deserve an email today, and what the email says. Pure, so the rules
 // can be tested without a database or a mail provider.
 
+import { COLORS, emailLayout, escapeHtml, small } from "@/lib/email-layout";
+
 export type WantRow = { card_id: string; name: string; slug: string; max_price_cents: number };
 export type LogRow = { card_id: string; price_cents: number; sent_at: string };
 export type AlertItem = { card_id: string; name: string; slug: string; target: number; current: number };
@@ -31,7 +33,6 @@ export function dueAlerts(wants: WantRow[], prices: ReadonlyMap<string, number>,
 }
 
 const usd = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export type AlertEmail = { subject: string; html: string; text: string };
 
@@ -49,13 +50,13 @@ export function buildAlertEmail(items: AlertItem[], siteUrl: string, unsubscribe
     `Stop these emails: ${unsubscribeUrl}`,
   ].join("\n");
   const rows = items
-    .map((i) => `<tr><td style="padding:8px 0"><a href="${esc(link(i))}" style="color:#2f7d32;font-weight:600">${esc(i.name)}</a><br><span style="color:#555">${usd(i.current)} now · your max ${usd(i.target)}</span></td></tr>`)
+    .map((i) => `<tr><td style="padding:10px 0;border-bottom:1px solid ${COLORS.border}"><a href="${escapeHtml(link(i))}" style="color:${COLORS.accent};font-weight:600;font-size:15px">${escapeHtml(i.name)}</a><br><span style="color:${COLORS.muted};font-size:13px">${usd(i.current)} now · your max ${usd(i.target)}</span></td></tr>`)
     .join("");
-  const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#1b1b1b;max-width:520px;margin:0 auto;padding:16px">
-<h2 style="margin:0 0 12px">${n === 1 ? "A want-list card is at your price" : `${n} want-list cards hit your price`}</h2>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
-<p style="color:#666;font-size:13px;margin-top:20px">Prices are recent eBay asking-price medians, not a guarantee of any one listing.</p>
-<p style="color:#666;font-size:12px"><a href="${esc(unsubscribeUrl)}" style="color:#666">Stop these emails</a> · Coqui Cardboard</p>
-</body></html>`;
+  const html = emailLayout({
+    title: n === 1 ? "A want-list card is at your price" : `${n} want-list cards hit your price`,
+    body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>` + small("Prices are recent eBay asking-price medians, not a guarantee of any one listing."),
+    button: { label: "Open my want list", url: `${siteUrl}/want-list` },
+    footer: `<a href="${escapeHtml(unsubscribeUrl)}" style="color:${COLORS.muted}">Stop these emails</a>`,
+  });
   return { subject, html, text };
 }

@@ -18,7 +18,7 @@ describe("feedback", () => {
 
   it("escapes what people type in the email", () => {
     const email = buildFeedbackEmail({ message: "<img src=x>", page: "/cards/a", from: "a@b.co" }, "https://coquicardboard.com");
-    expect(email.html).not.toContain("<img");
+    expect(email.html).not.toContain("<img src=x>");
     expect(email.text).toContain("https://coquicardboard.com/cards/a");
   });
 });

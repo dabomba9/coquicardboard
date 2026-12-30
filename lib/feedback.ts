@@ -1,4 +1,5 @@
 // Pure helpers for the feedback form, so the rules can be tested.
+import { emailLayout, escapeHtml, paragraph, rowsTable } from "@/lib/email-layout";
 
 export const FEEDBACK_COOKIE = "cc_fb";
 export const MAX_MESSAGE = 2000;
@@ -20,14 +21,15 @@ export function cleanPage(raw: unknown): string | null {
   return raw.split(/[?#]/)[0].slice(0, 200) || null;
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
 export function buildFeedbackEmail(f: { message: string; page: string | null; from: string }, site: string) {
   const where = f.page ? `${site}${f.page}` : "(not given)";
   return {
     subject: `Feedback from ${f.from}`.replace(/[\r\n]+/g, " "),
     text: `From: ${f.from}\nPage: ${where}\n\n${f.message}\n\nAll feedback: ${site}/admin/feedback`,
-    html: `<p><b>From:</b> ${esc(f.from)}<br><b>Page:</b> ${esc(where)}</p><p style="white-space:pre-wrap">${esc(f.message)}</p><p><a href="${esc(site)}/admin/feedback">All feedback</a></p>`,
+    html: emailLayout({
+      title: "New feedback",
+      body: rowsTable([["From", f.from], ["Page", where]]) + `<div style="margin-top:16px;white-space:pre-wrap">${paragraph(escapeHtml(f.message))}</div>`,
+      button: { label: "See all feedback", url: `${site}/admin/feedback` },
+    }),
   };
 }

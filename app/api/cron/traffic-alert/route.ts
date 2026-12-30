@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { emailConfigured, sendEmail } from "@/lib/email";
+import { emailLayout, paragraph, rowsTable } from "@/lib/email-layout";
 import { getAnalyticsSummary, readGaConfig } from "@/lib/ga-report";
 import { detectTraffic } from "@/lib/traffic-alert";
 
@@ -28,7 +29,12 @@ export async function GET(request: NextRequest) {
   const subject = `Coqui Cardboard traffic ${alert.kind}: ${alert.visitors} visitors yesterday`;
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://coquicardboard.com").replace(/\/$/, "");
   const text = `Yesterday had ${alert.visitors} visitors. A usual day in the two weeks before was about ${alert.usual}.\n\nSee what happened: ${site}/admin/analytics?days=7`;
-  const results = await Promise.all(admins.map((to) => sendEmail({ to, subject, text, html: `<p>${text.replaceAll("\n", "<br>")}</p>` })));
+  const html = emailLayout({
+    title: alert.kind === "spike" ? "Traffic jumped" : "Traffic dropped",
+    body: paragraph("Yesterday looked different from a usual day.") + rowsTable([["Visitors yesterday", String(alert.visitors)], ["A usual day", `about ${alert.usual}`]]),
+    button: { label: "See what happened", url: `${site}/admin/analytics?days=7` },
+  });
+  const results = await Promise.all(admins.map((to) => sendEmail({ to, subject, text, html })));
   const failed = results.filter((r) => !r.ok).length;
   return NextResponse.json({ ok: failed === 0, live: true, alert: alert.kind, sent: results.length - failed, failed }, { status: failed ? 502 : 200 });
 }
