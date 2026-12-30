@@ -5,8 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { AdminNav } from "@/components/admin-nav";
 import { getAnalyticsSummary, readGaConfig, type AnalyticsSummary } from "@/lib/ga-report";
-import { formatDuration, gaDateLabel, pctChange } from "@/lib/ga-format";
+import { formatDuration, pctChange } from "@/lib/ga-format";
 import { cn } from "@/lib/utils";
+import { TrendChart } from "@/components/analytics/trend-chart";
+import { BarList } from "@/components/analytics/bar-list";
+import { Sparkline } from "@/components/analytics/sparkline";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Analytics · Admin", robots: { index: false, follow: false } };
@@ -83,70 +86,47 @@ function Delta({ now, before }: { now: number; before: number }) {
   return <span className={cn("text-xs", p >= 0 ? "text-green-400" : "text-red-400")}>{p >= 0 ? "▲" : "▼"} {Math.abs(p)}% vs previous period</span>;
 }
 
-function Stat({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
+function Stat({ label, value, children, spark }: { label: string; value: string; children?: React.ReactNode; spark?: number[] }) {
   return (
     <div className="rounded-lg border border-border bg-foreground/[0.03] p-4">
       <div className="font-sans text-[10px] uppercase tracking-wide text-muted">{label}</div>
       <div className="mt-1 font-data text-2xl">{value}</div>
-      <div className="mt-1">{children}</div>
+      <div className="mt-1 min-h-4">{children}</div>
+      {spark && <Sparkline values={spark} />}
     </div>
   );
 }
 
 function Dashboard({ s }: { s: AnalyticsSummary }) {
-  const max = Math.max(1, ...s.daily.map((d) => d.views));
+  const perDay = s.totals.views / Math.max(1, s.daily.length);
   return (
     <>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Visitors" value={nf.format(s.totals.users)}><Delta now={s.totals.users} before={s.totals.prevUsers} /></Stat>
-        <Stat label="Page views" value={nf.format(s.totals.views)}><Delta now={s.totals.views} before={s.totals.prevViews} /></Stat>
-        <Stat label="Sessions" value={nf.format(s.totals.sessions)} />
-        <Stat label="Avg. session" value={formatDuration(s.totals.avgSessionSeconds)} />
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Visitors" value={nf.format(s.totals.users)} spark={s.daily.map((d) => d.users)}>
+          <Delta now={s.totals.users} before={s.totals.prevUsers} />
+        </Stat>
+        <Stat label="Page views" value={nf.format(s.totals.views)} spark={s.daily.map((d) => d.views)}>
+          <Delta now={s.totals.views} before={s.totals.prevViews} />
+        </Stat>
+        <Stat label="Sessions" value={nf.format(s.totals.sessions)}>
+          <span className="text-xs text-muted">{(s.totals.views / Math.max(1, s.totals.sessions)).toFixed(1)} pages per session</span>
+        </Stat>
+        <Stat label="Avg. session" value={formatDuration(s.totals.avgSessionSeconds)}>
+          <span className="text-xs text-muted">{Math.round(perDay)} views per day</span>
+        </Stat>
       </div>
 
-      <section className="mt-8" aria-label="Daily page views">
-        <h2 className="font-display text-sm uppercase tracking-tight">Page views per day</h2>
-        <div className="mt-3 flex h-36 items-end gap-[3px]" role="img" aria-label={`Daily page views, peak ${nf.format(max)}`}>
-          {s.daily.map((d) => (
-            <div key={d.date} className="group relative flex h-full flex-1 items-end">
-              <div className="w-full rounded-sm bg-accent/70 group-hover:bg-accent" style={{ height: `${Math.max(2, (d.views / max) * 100)}%` }} />
-              <span className="pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-background px-2 py-1 text-[11px] shadow group-hover:block">
-                {gaDateLabel(d.date)}: {nf.format(d.views)} views · {nf.format(d.users)} visitors
-              </span>
-            </div>
-          ))}
-        </div>
+      <section className="mt-6 rounded-lg border border-border bg-foreground/[0.03] p-4" aria-label="Traffic over time">
+        <h2 className="font-display text-sm uppercase tracking-tight">Traffic over time</h2>
+        <div className="mt-3"><TrendChart daily={s.daily} /></div>
       </section>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
-        <Table title="Top pages" head={["Page", "Views", "Visitors"]} rows={s.pages.map((p) => [p.path, nf.format(p.views), nf.format(p.users)])} mono />
-        <Table title="Traffic by section" head={["Section", "Views"]} rows={s.sections.slice(0, 12).map((x) => [x.section, nf.format(x.views)])} />
-        <Table title="Where visitors come from" head={["Source / medium", "Sessions"]} rows={s.sources.map((x) => [x.source, nf.format(x.sessions)])} />
-        <Table title="Countries" head={["Country", "Visitors"]} rows={s.countries.map((x) => [x.country, nf.format(x.users)])} />
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <BarList title="Top pages" valueLabel="Views" mono rows={s.pages.map((p) => ({ label: p.path, value: p.views }))} />
+        <BarList title="Traffic by section" valueLabel="Views" rows={s.sections.slice(0, 10).map((x) => ({ label: x.section, value: x.views }))} />
+        <BarList title="Where visitors come from" valueLabel="Sessions" rows={s.sources.map((x) => ({ label: x.source, value: x.sessions }))} />
+        <BarList title="Countries" valueLabel="Visitors" rows={s.countries.map((x) => ({ label: x.country, value: x.users }))} />
       </div>
     </>
-  );
-}
-
-function Table({ title, head, rows, mono }: { title: string; head: string[]; rows: string[][]; mono?: boolean }) {
-  return (
-    <section>
-      <h2 className="font-display text-sm uppercase tracking-tight">{title}</h2>
-      <table className="mt-3 w-full text-sm">
-        <thead className="text-left font-sans text-[10px] uppercase tracking-wide text-muted">
-          <tr className="border-b border-border/50">
-            {head.map((h, i) => <th key={h} className={cn("py-2 pr-3", i > 0 && "text-right")}>{h}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 && <tr><td colSpan={head.length} className="py-3 text-muted">No data yet.</td></tr>}
-          {rows.map((r, i) => (
-            <tr key={i} className="border-b border-border/30">
-              {r.map((c, j) => <td key={j} className={cn("py-2 pr-3", j > 0 && "text-right font-data", j === 0 && mono && "break-all font-data text-xs")}>{c}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
   );
 }

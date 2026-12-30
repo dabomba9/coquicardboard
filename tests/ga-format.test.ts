@@ -34,3 +34,17 @@ describe("ga-format", () => {
     expect(pctChange(5, 0)).toBeNull();
   });
 });
+
+import { niceTicks, shareLabel } from "@/lib/ga-format";
+describe("chart helpers", () => {
+  it("builds nice y-axis ticks", () => {
+    expect(niceTicks(111)).toEqual({ max: 150, ticks: [0, 50, 100, 150] });
+    expect(niceTicks(0).ticks[0]).toBe(0);
+    expect(niceTicks(9).max).toBeGreaterThanOrEqual(9);
+  });
+  it("labels shares", () => {
+    expect(shareLabel(50, 200)).toBe("25%");
+    expect(shareLabel(1, 1000)).toBe("<1%");
+    expect(shareLabel(0, 0)).toBe("0%");
+  });
+});

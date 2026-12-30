@@ -69,3 +69,22 @@ export function pctChange(now: number, before: number): number | null {
   if (!before) return null;
   return Math.round(((now - before) / before) * 100);
 }
+
+// "Nice" axis maximum and tick values (0, step, 2*step ... max) for a chart's y-axis.
+export function niceTicks(maxValue: number, target = 4): { max: number; ticks: number[] } {
+  const raw = Math.max(1, maxValue) / target;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const frac = raw / pow;
+  const step = (frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10) * pow;
+  const max = Math.ceil(Math.max(1, maxValue) / step) * step;
+  const ticks: number[] = [];
+  for (let v = 0; v <= max + 1e-9; v += step) ticks.push(Math.round(v));
+  return { max, ticks };
+}
+
+// Share of the total as a whole-number percent ("<1" for tiny non-zero shares).
+export function shareLabel(value: number, total: number): string {
+  if (!total || !value) return "0%";
+  const p = (value / total) * 100;
+  return p < 1 ? "<1%" : `${Math.round(p)}%`;
+}
