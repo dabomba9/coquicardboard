@@ -28,7 +28,7 @@ export function SiteFooter() {
               <CoquiGlyph size={22} className="text-accent" aria-label="" />
               <span><span className="text-accent">Coqui</span> Cardboard</span>
             </Link>
-            <p className="mt-2 text-sm text-muted">Collecting tools &amp; guides for four legends: Jordan, Bryant, Clemente and Killebrew.</p>
+            <p className="mt-2 text-sm text-muted">Collecting tools &amp; guides for five legends: Jordan, Bryant, Clemente, Killebrew and Brady.</p>
             <div className="mt-4 flex items-center gap-3 text-xs text-muted">
               <PuertoRicoMap className="text-accent" />
               <span>Made in Puerto Rico 🇵🇷 · <PrClock /></span>
@@ -76,7 +76,7 @@ export function SiteFooter() {
             Trademarks &amp; card images belong to their respective owners. Checklist data for the MJ
             Hierarchy and Mamba Origins is credited to Bryan Denison /{" "}
             {/* underlined: an inline link inside the muted legal paragraph is otherwise invisible */}
-            <a href="https://cajuncardboard.com/" target="_blank" rel="noreferrer" className={`${linkCls} underline underline-offset-2`}>Cajun Cardboard</a>.
+            <a href="https://cajuncardboard.com/" target="_blank" rel="noreferrer" className={`${linkCls} underline underline-offset-2`}>Cajun Cardboard</a>. The Brady sprite is adapted from a photo by All-Pro Reels (<a href="https://commons.wikimedia.org/wiki/File:Tom_Brady_In_2019.jpg" target="_blank" rel="noreferrer" className={`${linkCls} underline underline-offset-2`}>Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noreferrer" className={`${linkCls} underline underline-offset-2`}>CC BY-SA 2.0</a>).
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>© {year} Coqui Cardboard.</span>
