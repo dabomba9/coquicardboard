@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CoquiGlyph } from "@/components/coqui-glyph";
 import { PrClock } from "@/components/pr-clock";
 import { EmailSignup } from "@/components/email-signup";
+import { FeedbackPrompt } from "@/components/feedback-prompt";
 import { affiliateEnabled } from "@/lib/affiliate";
 
 // Puerto Rico island silhouette — themed to currentColor so it follows the brand
@@ -21,6 +22,7 @@ export function SiteFooter() {
   return (
     <footer className="font-modern border-t border-border/50">
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 md:pb-10">
+        <FeedbackPrompt />
         {/* Brand + links */}
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-xs">

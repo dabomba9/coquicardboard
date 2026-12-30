@@ -23,6 +23,7 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Account information</strong> — your email address, used to sign you in via a one-time link, and a basic profile (username, display name, optional avatar and bio).</li>
         <li><strong>Collection data you enter</strong> — the cards you mark as owned (condition, grade, quantity, purchase price, notes, for-trade status), your want list, and target prices.</li>
+        <li><strong>Feedback</strong> — the comment you send us and the page you were on. A comment written but never sent (you didn&apos;t finish signing in) is deleted after about a month.</li>
         <li><strong>Authentication via a third party</strong> — if you sign in with Google, we receive basic profile information (such as your email) from that provider; we do not receive your Google password.</li>
         <li><strong>Usage &amp; technical data</strong> — standard server logs and request information needed to operate and secure the Service.</li>
       </ul>
