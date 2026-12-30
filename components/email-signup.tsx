@@ -32,6 +32,7 @@ export function EmailSignup() {
           {pending ? "…" : "Subscribe"}
         </button>
       </div>
+      <p className="mt-1.5 text-xs text-muted">Unsubscribe any time.</p>
       {state?.error && <p className="mt-1.5 text-xs text-destructive">{state.error}</p>}
     </form>
   );

@@ -16,3 +16,21 @@ export function verifyUnsubscribe(userId: string, token: string | null | undefin
   const b = Buffer.from(token);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+// The same scheme for the newsletter list, keyed by the signup row. A different prefix, so
+// an alerts token can't be used here or the other way round.
+export function signNewsletterUnsubscribe(signupId: string, secret: string): string {
+  return createHmac("sha256", secret).update(`news-unsub:${signupId}`).digest("base64url");
+}
+
+export function verifyNewsletterUnsubscribe(signupId: string, token: string | null | undefined, secret: string): boolean {
+  if (!secret || !isUserId(signupId) || !token) return false;
+  const a = Buffer.from(signNewsletterUnsubscribe(signupId, secret));
+  const b = Buffer.from(token);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Put this in every newsletter: in the footer and as sendEmail's unsubscribeUrl. */
+export function newsletterUnsubscribeUrl(site: string, signupId: string, secret: string): string {
+  return `${site}/api/newsletter/unsubscribe?u=${signupId}&t=${signNewsletterUnsubscribe(signupId, secret)}`;
+}
