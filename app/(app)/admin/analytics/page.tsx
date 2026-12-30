@@ -8,6 +8,7 @@ import { getAnalyticsSummary, readGaConfig, type AnalyticsSummary } from "@/lib/
 import { formatDuration, pctChange } from "@/lib/ga-format";
 import { cn } from "@/lib/utils";
 import { getGrowth } from "@/lib/admin-growth";
+import { getCatalogHealth, getPopularCards, type CatalogHealth, type PopularCard } from "@/lib/admin-insights";
 import type { GrowthSummary } from "@/lib/growth";
 import { TrendChart } from "@/components/analytics/trend-chart";
 import { BarList } from "@/components/analytics/bar-list";
@@ -42,6 +43,7 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
   // Signups come from our own database, independent of Google Analytics.
   let growth: GrowthSummary | null = null;
   try { growth = await getGrowth(days); } catch { growth = null; }
+  const [health, popular] = await Promise.all([getCatalogHealth().catch(() => null), getPopularCards().catch(() => null)]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -69,6 +71,13 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm">{error}</p>}
       {summary && <Dashboard s={summary} />}
       {growth && <Growth g={growth} visitors={summary?.totals.users ?? null} />}
+      {popular && (
+        <section className="mt-10 grid gap-4 lg:grid-cols-2" aria-label="Popular cards">
+          <PopularList title="Most wanted" empty="No one else has added a want yet." cards={popular.wanted} />
+          <PopularList title="Most collected" empty="No one else has added a card yet." cards={popular.owned} />
+        </section>
+      )}
+      {health && <Health rows={health} />}
     </div>
   );
 }
@@ -231,6 +240,56 @@ function Growth({ g, visitors }: { g: GrowthSummary; visitors: number | null }) 
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function PopularList({ title, empty, cards }: { title: string; empty: string; cards: PopularCard[] }) {
+  return (
+    <section className="rounded-lg border border-border bg-foreground/[0.03] p-4">
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-display text-sm uppercase tracking-tight">{title}</h2>
+        <span className="font-sans text-[10px] uppercase tracking-wide text-muted">People (not you)</span>
+      </div>
+      {cards.length === 0 ? (
+        <p className="mt-3 text-sm text-muted">{empty}</p>
+      ) : (
+        <ol className="mt-3 space-y-2">
+          {cards.map((c) => (
+            <li key={c.slug} className="flex justify-between gap-3 text-sm">
+              <Link href={`/cards/${c.slug}`} className="min-w-0 truncate hover:text-accent" title={c.name}>{c.name}</Link>
+              <span className="shrink-0 font-data">{c.people}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function Health({ rows }: { rows: CatalogHealth[] }) {
+  const gap = (n: number, total: number) =>
+    n === 0 ? <span className="text-green-400">✓</span> : <>{nf.format(n)} <span className="text-xs text-muted">({Math.max(1, Math.round((n / total) * 100))}%)</span></>;
+  return (
+    <section className="mt-10 rounded-lg border border-border bg-foreground/[0.03] p-4" aria-label="Catalog health">
+      <h2 className="font-display text-sm uppercase tracking-tight">Catalog health</h2>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="font-sans text-[10px] uppercase tracking-wide text-muted">
+            <tr><th className="py-1 text-left font-normal">Catalog</th><th className="text-right font-normal">Cards</th><th className="text-right font-normal">No image</th><th className="text-right font-normal">No price</th></tr>
+          </thead>
+          <tbody className="font-data">
+            {rows.map((r) => (
+              <tr key={r.label} className="border-t border-border">
+                <td className="py-1.5 font-sans">{r.label}</td>
+                <td className="text-right">{nf.format(r.cards)}</td>
+                <td className="text-right">{gap(r.noImage, r.cards)}</td>
+                <td className="text-right">{gap(r.noPrice, r.cards)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );
