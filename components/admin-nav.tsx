@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/admin/users", label: "Users" },
   { href: "/admin/images", label: "Images" },
+  { href: "/admin/analytics", label: "Analytics" },
 ];
 
 export function AdminNav({ current }: { current: string }) {
