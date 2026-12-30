@@ -11,9 +11,9 @@
 //
 // Card choices come from Card Ladder (priced) plus published expert lists: SI's essential
 // non-rookie guide and top non-rookie sales, the CGC Brady guide, FanSided, and Ludex's
-// most-graded list. Rows marked `est` have no checked sale; they sit where print run and
-// the expert lists place them. Card numbers on `est` rows come from those lists and should
-// be checked against a checklist.
+// most-graded list. Rows flagged `e` have no checked sale; they sit where print run and the
+// expert lists place them. Card numbers were cross-checked against at least two sources
+// each (29 Dec 2026); the notes beside a row mention any caveat.
 //
 // Tiers + assignments are a judgment call and easy to adjust.
 //
@@ -35,7 +35,7 @@ export const BRADY_TIERS: BradyTier[] = [
 
 const MFR: Record<string, string> = {
   "Bowman": "Topps", "Bowman Chrome": "Topps", "Topps": "Topps", "Topps Chrome": "Topps",
-  "Finest": "Topps", "Topps Pristine": "Topps", "Topps Chrome Crystal": "Topps",
+  "Finest": "Topps", "Topps Pristine": "Topps", 
   "Prizm": "Panini", "Donruss": "Panini", "Donruss Optic": "Panini", "Select": "Panini",
   "Mosaic": "Panini", "Absolute": "Panini", "Phoenix": "Panini", "Panini": "Panini",
   "Upper Deck": "Upper Deck", "SPx": "Upper Deck", "SP Authentic": "Upper Deck",
@@ -57,10 +57,10 @@ const R = (tier: number, year: number, brand: string, variant: string, num?: str
 const CARDS: Row[] = [
   // ───────────────────────── Tier 1 — The GOAT ─────────────────────────
   R(1, 2000, "Bowman Chrome", "Refractor", "236", "rp"),
-  R(1, 2021, "Absolute", "Kaboom! Gold", "24", "ip", 10),
+  R(1, 2021, "Absolute", "Kaboom! Gold", "K24", "ip", 10), // Patriots card
   R(1, 2000, "SPx", "Spectrum", "130", "rp", 25),
   R(1, 2002, "Finest", "XFractor", "50", "p", 20),
-  R(1, 2021, "Absolute", "Kaboom! Gold", "19", "ip", 10),
+  R(1, 2021, "Absolute", "Kaboom! Gold", "K19", "ip", 10), // Buccaneers card
   R(1, 2002, "Topps Chrome", "Ring of Honor Refractor", "TB36", "ip", 100),
   R(1, 2000, "SP Authentic", "", "118", "r", 1250),
   R(1, 2000, "Upper Deck", "Star Rookie Exclusives Silver", "254", "rp", 100),
@@ -72,8 +72,6 @@ const CARDS: Row[] = [
   R(1, 2000, "Leaf Limited", "", "378", "r", 350),
   R(1, 2000, "Upper Deck Black Diamond", "Gold", "126", "rp", 500),
   R(1, 2002, "Topps Chrome", "Black Refractor", "100", "p", 599),
-  R(1, 2005, "Finest", "Black XFractor", "105", "pe", 25),
-  R(1, 2004, "Upper Deck Ultimate Collection", "Super Patch", undefined, "ie", 15),
 
   // ───────────────────────── Tier 2 — Seven Rings ─────────────────────────
   R(2, 2000, "SPx", "", "130", "r", 1350),
@@ -86,10 +84,14 @@ const CARDS: Row[] = [
   R(2, 2020, "Donruss Optic", "Downtown", "DT22", "i"),
   R(2, 2000, "Bowman Chrome", "", "236", "r"),
   R(2, 2000, "Pacific Crown Royale", "Premiere Date", "110", "rp", 145),
+  // Topps cites a $16.2K PSA 10 (Oct 2025); one source files the /25 under 2006, so the year is worth a recheck.
+  R(2, 2005, "Finest", "Black XFractor", "105", "p", 25),
   R(2, 2018, "Donruss Optic", "Downtown", "DT1", "i"),
-  R(2, 2011, "Topps Chrome Crystal", "Atomic Refractor", undefined, "pe", 139),
+  R(2, 2011, "Topps Chrome", "Crystal Atomic Refractor", "20", "pe", 139), // /139 inferred from other players in the set
   R(2, 2000, "Bowman", "", "236", "r"),
   R(2, 2000, "Fleer Showcase", "", "136", "r", 2000),
+  // Game-used jersey patch, not an autograph. PSA 9 sold $9.3K (Jun 2025), PSA 8 $16.2K (Apr 2022).
+  R(2, 2004, "Upper Deck Ultimate Collection", "Super Patch", "USP-TB", "i", 15),
   R(2, 2002, "Topps Pristine", "Gold Refractor", "15", "p", 79),
   R(2, 2002, "Finest", "Refractor", "50", "p", 250),
   R(2, 2000, "Upper Deck", "Star Rookie", "254", "r"),
@@ -114,7 +116,7 @@ const CARDS: Row[] = [
   R(3, 2002, "Topps", "", "248"),
   R(3, 2020, "Mosaic", "Stained Glass", "2", "i"),
   R(3, 2000, "Fleer Tradition", "", "352", "r", undefined, "Tom Brady & Dave Stachelski"),
-  R(3, 2020, "Donruss", "Downtown", "4", "i"),
+  R(3, 2020, "Donruss Optic", "Downtown", "DT-4", "i"),
   R(3, 2000, "Fleer Metal", "", "267", "r"),
   R(3, 2003, "Ultra", "Gold Medallion", "114", "p"),
   R(3, 2000, "Pacific Aurora", "", "84", "r"),
@@ -151,8 +153,8 @@ const CARDS: Row[] = [
   R(4, 2006, "Topps", "", "150", "e"),
   R(4, 2006, "Topps Chrome", "", "106", "e"),
   R(4, 2011, "Topps", "", "240", "e"),
-  R(4, 2011, "Topps", "", "400", "e"),
-  R(4, 2012, "Topps", "", "440", "e"),
+  R(4, 2011, "Topps", "", "400", "e"), // base is the Red Jersey; Blue Jersey is a pricier SP
+  R(4, 2012, "Topps", "", "440", "e"), // base is the White Jersey; Blue Jersey is an SP
   R(4, 2012, "Prizm", "", "116", "e"),
   R(4, 2013, "Prizm", "", "64", "e"),
   R(4, 2013, "Select", "", "1", "e"),
@@ -160,7 +162,7 @@ const CARDS: Row[] = [
   R(4, 2020, "Phoenix", "", "35", "e"),
   R(4, 2020, "Donruss Optic", "", "92", "e"),
   R(4, 2020, "Mosaic", "", "135", "e"),
-  R(4, 2020, "Mosaic", "", "298", "e"),
+  R(4, 2020, "Mosaic", "MVPs", "298", "ie"),
 ];
 
 function slugify(s: string): string {
